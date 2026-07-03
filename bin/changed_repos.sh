@@ -65,7 +65,12 @@ PY_ARGS=(
   --dry-run
 )
 
-for repo in "${REPOS[@]}"; do
+# ${REPOS[@]+...} guards the empty-array expansion: on bash 3.2 (the macOS
+# default, where the local picket instance runs) an empty "${REPOS[@]}" under
+# `set -u` is an unbound-variable error that aborts the whole run. The guard
+# expands to nothing when no --repo was passed (the common repos-file / --owner
+# path), and to the elements otherwise.
+for repo in "${REPOS[@]+"${REPOS[@]}"}"; do
   PY_ARGS+=(--repo "$repo")
 done
 
