@@ -32,6 +32,15 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           printf '%s' "${{ secrets.PICKET_APP_KEY }}" > app.pem
+          # On the public template repo the PICKET_APP_ID / PICKET_APP_KEY secrets
+          # are unset by design (the real scanning runs on a private instance), so
+          # minting an App token fails every scheduled run. Skip cleanly when
+          # unconfigured; a fork that adds both secrets runs the scan for real.
+          if [ -z "${PICKET_APP_ID}" ] || [ ! -s app.pem ]; then
+            echo "Picket scan: no GitHub App configured (PICKET_APP_ID / PICKET_APP_KEY unset); skipping. Expected on the public template. Fork it and add the two secrets to run the scan for real."
+            rm -f app.pem
+            exit 0
+          fi
           python3 bin/gh_app_token.py --exec bash -c '
             gh repo list "$PICKET_OWNER" --no-archived --limit 100 \
               --json nameWithOwner -q ".[].nameWithOwner" > config/repos.txt
