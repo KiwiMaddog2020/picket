@@ -23,6 +23,7 @@ import subprocess
 from typing import Any
 
 from picket.prefilter import GhClient
+from picket.redact import redact
 from picket.sec_scan import DANGEROUS_LINE, SECRET_LINE, findings_from_alert_payloads
 
 # File extensions worth a deep content sweep when a native scanner is off.
@@ -210,6 +211,7 @@ def _content_sweep(
         scanned += 1
         for number, line in enumerate(_blob_text(client, repo, blob_sha).splitlines(), start=1):
             if pattern.search(line):
+                snippet = line.strip()[:200]
                 findings.append(
                     {
                         "repo": repo,
@@ -219,7 +221,7 @@ def _content_sweep(
                         "file": path,
                         "line": number,
                         "title": f"Pattern match in tree sweep ({kind})",
-                        "evidence": line.strip()[:200],
+                        "evidence": redact(snippet) if kind == "secret" else snippet,
                     }
                 )
                 break  # one hit per file is enough to flag it

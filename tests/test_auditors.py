@@ -146,3 +146,8 @@ def test_deep_content_sweep_finds_secret_when_scanning_off() -> None:
     )
     swept = [f for f in findings if f["source"] == "audit" and f.get("line")]
     assert swept and swept[0]["file"] == "config.py"
+    # The raw secret value must never reach the finding's evidence (it flows to
+    # state/ on disk, the CI artifact, and the digest). Key name is kept.
+    assert "AKIAREALLYLONGSECRETVALUE" not in swept[0]["evidence"]
+    assert "***REDACTED***" in swept[0]["evidence"]
+    assert "api_key" in swept[0]["evidence"]

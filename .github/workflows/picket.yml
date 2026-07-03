@@ -37,9 +37,8 @@ jobs:
               --json nameWithOwner -q ".[].nameWithOwner" > config/repos.txt
             bin/run-once.sh'
           rm -f app.pem
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: picket-report
-          path: state/
-          if-no-files-found: ignore
+      # We intentionally do NOT upload state/ as an artifact. This is a PUBLIC
+      # repo, and build artifacts are downloadable by anyone. Even though secret
+      # evidence is masked at the source (picket/redact.py), state/ carries no
+      # value that is safe to expose publicly, so it stays on the runner and is
+      # discarded when the job ends. Read the digest/ledger locally instead.
