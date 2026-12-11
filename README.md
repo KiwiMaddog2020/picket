@@ -62,6 +62,10 @@ To run it on a schedule, enable the included **[GitHub Action](.github/workflows
 - **Costs nothing at rest** — no changed repos means zero AI tokens and zero PRs.
 - **Tiered** — only patch/minor dependency bumps on green CI ever auto-merge.
 - **Secrets are never auto-fixed** — flagged and escalated, never touched.
+- **Drafted fixes pass hard gates first** — a Claude-drafted diff must touch only
+  the flagged file and apply cleanly with `git apply --check` before a second
+  Claude call reviews it. Repo content reaches the model as fenced data, and any
+  reply but a plain PASS escalates to you instead of opening a PR.
 - **Its own scoped identity** — Picket acts as a least-privilege GitHub App, not
   your personal token. You see every action and can revoke it in one click.
 - **Nothing leaves your GitHub** — Picket runs against the GitHub API and your
@@ -69,7 +73,7 @@ To run it on a schedule, enable the included **[GitHub Action](.github/workflows
 
 ## Optional extras
 
-Two opt-in add-ons, both off until you set them in `~/.config/picket/.env`:
+Three opt-in add-ons, all off until you set them in `~/.config/picket/.env`:
 
 - **Telegram heads-up.** A phone ping the moment something needs your review (a
   tier-2 PR, or a tier-3 escalation). Create a bot with @BotFather, then set
@@ -80,6 +84,10 @@ Two opt-in add-ons, both off until you set them in `~/.config/picket/.env`:
   is green, conflict-free, not a fork, and touches no secret/auth/payment path.
   Dry-run by default, gated by the same `config/live_allowlist.txt` as everything
   else.
+
+- **Model pins.** Fix drafting uses the `claude` CLI's default model. Set
+  `PICKET_DRAFT_MODEL` and `PICKET_CHECK_MODEL` (for example `opus` or
+  `claude-opus-5-5`) to pin the drafting and review calls.
 
 ## Requirements
 
