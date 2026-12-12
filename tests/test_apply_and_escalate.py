@@ -252,3 +252,28 @@ def test_tier_2_pr_notifies_telegram() -> None:
 
     assert any("review needed in octocat/example" in note for note in escalator.notifications)
     assert _telegram_calls(runner)
+
+
+def test_cli_reads_ntfy_topic_and_escalate_cmd_from_env(monkeypatch) -> None:
+    # The env file documents PICKET_NTFY_TOPIC and PICKET_ESCALATE_CMD for tier-3
+    # pings; the main scan must honour them like the orphan and audit passes do.
+    from picket.apply import build_parser
+
+    monkeypatch.setenv("PICKET_NTFY_TOPIC", "https://ntfy.example/topic")
+    monkeypatch.setenv("PICKET_ESCALATE_CMD", "/usr/local/bin/escalate")
+    args = build_parser().parse_args(["review.json"])
+    assert args.ntfy_topic == "https://ntfy.example/topic"
+    assert args.escalate_cmd == "/usr/local/bin/escalate"
+
+    flagged = build_parser().parse_args(["review.json", "--ntfy-topic", "https://ntfy.example/x"])
+    assert flagged.ntfy_topic == "https://ntfy.example/x"
+
+
+def test_cli_ntfy_and_escalate_default_to_unset(monkeypatch) -> None:
+    from picket.apply import build_parser
+
+    monkeypatch.delenv("PICKET_NTFY_TOPIC", raising=False)
+    monkeypatch.delenv("PICKET_ESCALATE_CMD", raising=False)
+    args = build_parser().parse_args(["review.json"])
+    assert args.ntfy_topic is None
+    assert args.escalate_cmd is None

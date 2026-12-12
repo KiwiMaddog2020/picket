@@ -330,8 +330,8 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--execute", dest="dry_run", action="store_false")
     parser.add_argument("--dry-run", dest="dry_run", action="store_true", default=True)
     parser.add_argument("--write-checkpoint", action="store_true")
-    parser.add_argument("--ntfy-topic")
-    parser.add_argument("--escalate-cmd")
+    parser.add_argument("--ntfy-topic", default=os.environ.get("PICKET_NTFY_TOPIC"))
+    parser.add_argument("--escalate-cmd", default=os.environ.get("PICKET_ESCALATE_CMD"))
     parser.add_argument("--telegram-token", default=os.environ.get("PICKET_TELEGRAM_BOT_TOKEN"))
     parser.add_argument("--telegram-chat-id", default=os.environ.get("PICKET_TELEGRAM_CHAT_ID"))
     return parser
