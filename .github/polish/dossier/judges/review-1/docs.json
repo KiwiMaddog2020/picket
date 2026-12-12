@@ -1,0 +1,119 @@
+{
+  "snap": "review-1",
+  "area": "docs",
+  "judge": "Polish rater, round 0",
+  "model": "Claude",
+  "src": ".github/polish/POLISH_2026-12-12_picket.md",
+  "rows": [
+    {
+      "id": "docs.readme",
+      "quality": 65,
+      "vision": 0,
+      "why": "Polish craft 7.0, fit 6.0, weight 5. One-line pitch (README.md:3-5), a tier table (README.md:21-25), a quickstart (README.md:30-58) and test commands (README.md:88-93). It does not mention the deep-audit sprint (bin/audit-sprint.sh), model-drafted fixes (picket/fix_proposer.py) or the orphan-alert pass (bin/run-once.sh:57-62), and has no status line. It says Python 3.11+ (README.md:86) while ruff targets py39 (pyproject.toml:7). Serves the tiered-autonomy pitch, but hides the most AI-relevant layer from the reviewer the portfolio is aimed at.",
+      "next": "After PR #6 lands: add all-passes, status and arch-link to README.md.",
+      "confidence": "high",
+      "evidence": [
+        "README.md:21",
+        "README.md:86",
+        "bin/audit-sprint.sh",
+        "picket/fix_proposer.py:1",
+        "pyproject.toml:7"
+      ],
+      "v1": {
+        "what-why": true,
+        "all-passes": false,
+        "status": false,
+        "arch-link": false
+      }
+    },
+    {
+      "id": "docs.claims",
+      "quality": 53,
+      "vision": 0,
+      "why": "Polish craft 5.5, fit 5.0, weight 5. README.md:77-80 says the add-on 'enables auto-merge', but automerge.py:209-216 squash-merges directly. README.md:67-68 says nothing leaves your GitHub, but the audit sprint sends file content to the claude CLI (fix_proposer.py:130) and alerts go to Telegram or ntfy (apply.py:74-99). README.md:47-51 promises a working dry run, but on a fresh install the diff scan skips every repo (delta.py:45-47). Each mismatch weakens the 'safe by design' message the project is built on.",
+      "next": "After PR #6: fix merge-wording and data-flow in README.md; quickstart-true needs the first-run fix.",
+      "confidence": "high",
+      "evidence": [
+        "README.md:67",
+        "README.md:77",
+        "picket/automerge.py:209",
+        "picket/fix_proposer.py:130",
+        "picket/delta.py:45"
+      ],
+      "v1": {
+        "merge-wording": false,
+        "data-flow": false,
+        "quickstart-true": false
+      }
+    },
+    {
+      "id": "docs.setup",
+      "quality": 75,
+      "vision": 0,
+      "why": "Polish craft 8.0, fit 7.0, weight 3. Exact least-privilege permission table (SETUP.md:16-24), an explicit no-Administration rule (SETUP.md:26-27) and safe key storage with chmod (SETUP.md:42-47). Covers the App well; does not say the audit sprint also needs the claude CLI, and does not point to how the passes fit together.",
+      "next": "Add arch-link and model-cli to SETUP.md.",
+      "confidence": "high",
+      "evidence": [
+        "SETUP.md:16",
+        "SETUP.md:42"
+      ],
+      "v1": {
+        "perms": true,
+        "model-cli": false,
+        "arch-link": false
+      }
+    },
+    {
+      "id": "docs.architecture",
+      "quality": 35,
+      "vision": 0,
+      "why": "Polish craft 3.5, fit 3.5, weight 4. No architecture doc exists. The design lives only in module docstrings (picket/audit_ledger.py:1-11, picket/fix_proposer.py:1-19, picket/automerge.py:1-19), and five modules have none (picket/tiers.py, picket/review.py, picket/delta.py). The tiered-autonomy design is the point of the project and is not written down in one place.",
+      "next": "Write ARCHITECTURE.md (arch-doc, gates, known-gaps).",
+      "confidence": "high",
+      "evidence": [
+        "picket/audit_ledger.py:1",
+        "picket/automerge.py:1",
+        "picket/tiers.py:1"
+      ],
+      "v1": {
+        "arch-doc": false,
+        "gates": false,
+        "known-gaps": false
+      }
+    },
+    {
+      "id": "docs.site",
+      "quality": 70,
+      "vision": 0,
+      "why": "Polish craft 7.5, fit 6.5, weight 3. Single static page with reduced-motion support (docs/index.html:153) and mobile breakpoints (docs/index.html:50, docs/index.html:110); local assets resolve (docs/favicon.svg). Read as code only; not rendered in a browser in this pass. Matches the README, so it carries the same gaps: no audit sprint, no model drafting.",
+      "next": "Add all-passes to docs/index.html after the README settles; render-check it.",
+      "confidence": "medium",
+      "evidence": [
+        "docs/index.html:153",
+        "docs/index.html:50",
+        "docs/favicon.svg"
+      ],
+      "v1": {
+        "matches-readme": true,
+        "all-passes": false
+      },
+      "checks": {
+        "local-links": "pass"
+      }
+    },
+    {
+      "id": "docs.repo-meta",
+      "quality": 50,
+      "vision": 0,
+      "why": "Polish craft 5.0, fit 5.0, weight 1. Description is set, but the repo has no homepage field and no topics (GitHub API, read 2026-12-12), while the README links the site (README.md:7). A reviewer on the GitHub page does not see the site link in the sidebar.",
+      "next": "Owner setting: set homepage and topics.",
+      "confidence": "high",
+      "evidence": [
+        "README.md:7"
+      ],
+      "v1": {
+        "homepage": false
+      }
+    }
+  ]
+}

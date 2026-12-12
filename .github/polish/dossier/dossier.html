@@ -1,0 +1,1436 @@
+<title>Picket</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Source: whomp-knockout src/ui/tokens.css @ fbf95d9 (branch claude/busy-brown-r0iu3l); changed: selector widened to :root plus [data-kit-theme], the spacing, type scale, easing, duration, safe-area, panel width and text scale blocks added at the end; v0.2 retuned to the WHOMP numbers by whomp docs/design/FAMILY_TITLE_STANDARD.md (round 2, signed 2026-10-16, board v101 family-source: kit), the family title and steady panel blocks added */
+
+/* WHOMP family tokens. Every surface reads these. None invents a hue.
+
+   The colour, plinth, radius and type role blocks came from Knockout, which
+   copied them from WHOMP (src/ui/whompOfferTheme.ts for the palette, plinth,
+   radii, chassis and type roles, src/ui/mainMenu.ts for the wordmark). Since
+   v0.2 the base is the WHOMP numbers (family-source: kit, "retune the shared
+   kit to the exact WHOMP numbers"): the cosmos chassis at 96 and 98 percent,
+   and the family title and steady panel tokens are FAMILY_TITLE_STANDARD.md's.
+   The WHOMP theme therefore restates the base; Knockout's opaque panels are
+   now a theme value.
+
+   Colour roles: pink and cyan are action and the sweep, gold is the label,
+   violet is structural lift, cream is text that matters. Body copy is white at
+   reduced alpha.
+
+   HOW A THEME WORKS. A theme file sets colours and the display face on an
+   element with a data-kit-theme attribute. This file declares every token on
+   :root and on any element with that attribute, so the derived tokens (seats,
+   sweep, title glow, type scale) are worked out again where a theme sits.
+   Load order: tokens.css, base.css, wordmark.css, then the theme files. A theme
+   has the same specificity as this file and wins by coming later. */
+:root,
+[data-kit-theme] {
+  /* Ground and ink. */
+  --wk-ground: #06040e;
+  --wk-lifted: #1e0e2a;
+  --wk-outline: #151023;
+  --wk-ledge: #181126;
+  --wk-on-bright: #0a0714;
+
+  /* The settled palette. */
+  --wk-pink: #ff2f7e;
+  --wk-cyan: #24f0ff;
+  --wk-violet: #b14bff;
+  --wk-gold: #ffcf3f;
+  --wk-green: #3ff08a;
+  --wk-cream: #fff3cf;
+  --wk-pink-shade: #5f174d;
+  --wk-cyan-shade: #116a79;
+
+  /* Tints mixed toward white from a base hue, never typed by eye. */
+  --wk-gold-soft: #ffd65a;
+  --wk-gold-pale: #ffdd77;
+  --wk-cyan-mist: #80f6ff;
+  --wk-violet-mist: #d297ff;
+  --wk-pink-mist: #ff86b4;
+
+  /* Copy. */
+  --wk-body: rgba(255, 255, 255, 0.72);
+  --wk-dim: rgba(255, 255, 255, 0.5);
+  --wk-faint: rgba(255, 255, 255, 0.18);
+
+  /* The sweep is the wordmark's own left to right gradient and the active control fill. */
+  --wk-sweep: linear-gradient(90deg, var(--wk-pink), var(--wk-cyan));
+
+  /* The cosmos chassis every panel is cut from: WHOMP_COSMOS, the lift at 96 and
+     the deep at 98 percent (standard §4 Plate, GLOW WINS; §7a Chassis look). */
+  --wk-cosmos-lift: rgba(48, 28, 84, 0.96);
+  --wk-cosmos-deep: rgba(13, 9, 26, 0.98);
+  --wk-rim: rgba(150, 86, 224, 0.44);
+  --wk-rim-soft: rgba(150, 86, 224, 0.3);
+  --wk-gleam: rgba(255, 255, 255, 0.13);
+  /* HUD glass: the lifted cosmos ink, dark enough that the sky never turns it slate. */
+  --wk-glass: rgba(30, 14, 42, 0.78);
+
+  /* The plinth: a flat hard offset, never a blur. The most recognisable WHOMP panel tell. */
+  --wk-plinth-chip: 0 4px 0 rgba(0, 0, 0, 0.3);
+  --wk-plinth-card: 0 8px 0 rgba(0, 0, 0, 0.42);
+  --wk-plinth-panel: 0 11px 0 rgba(0, 0, 0, 0.46);
+
+  /* The radius ladder, stepped by role. */
+  --wk-r-chip: 8px;
+  --wk-r-control: 12px;
+  --wk-r-button: 16px;
+  --wk-r-card: 18px;
+  --wk-r-panel: 24px;
+
+  /* Type roles. The wordmark face belongs to the wordmark alone. Display is for
+     drawn moments (hit text, countdown, finisher names). Everything else is body. */
+  --wk-font: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --wk-font-wordmark: 'WHOMP Display', 'Segoe UI', '.AppleSystemUIFontBlack', 'Roboto Black', 'sans-serif-black', sans-serif;
+  --wk-font-display: Impact, 'Arial Black', system-ui, sans-serif;
+  --wk-font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* The panel title register: one way a panel says its own name. */
+  --wk-title-glow: 0 0 14px color-mix(in srgb, var(--wk-cyan) 60%, transparent);
+
+  /* Seats and crews. */
+  --wk-p1: var(--wk-pink);
+  --wk-p2: var(--wk-cyan);
+  --wk-p3: var(--wk-gold);
+  --wk-p4: var(--wk-green);
+  --wk-team-0: var(--wk-pink);
+  --wk-team-1: var(--wk-cyan);
+
+  /* The sub-mark under the wordmark (standard §2): its letters take the game's
+     accent and a glow of it at about 45 percent; the hairlines are the family's
+     pink and cyan in every game. WHOMP has no sub-mark, so the base is cream with
+     no glow; each other theme sets its own pair. */
+  --wk-submark-accent: var(--wk-cream);
+  --wk-submark-glow: transparent;
+
+  /* Layers, bottom to top. */
+  --wk-z-hud: 3;
+  --wk-z-banner: 5;
+  --wk-z-pause: 7;
+  --wk-z-chrome: 8;
+  --wk-z-touch: 9;
+  --wk-z-title: 12;
+  --wk-z-countdown: 24;
+
+  --wk-gutter: clamp(18px, 3vw, 32px);
+
+  /* Spacing: an 8 px grid. Source: WHOMP ORBIT demo/index.html lines 38 (--u, --s1 to --s8).
+     The numbers are ORBIT's, so there is no step 5 or 7. */
+  --wk-space-unit: 8px;
+  --wk-space-1: 8px;
+  --wk-space-2: 16px;
+  --wk-space-3: 24px;
+  --wk-space-4: 32px;
+  --wk-space-6: 48px;
+  --wk-space-8: 64px;
+
+  /* Type scale: a major third (1.25) from 1rem. Source: ORBIT demo/index.html
+     line 39 (--t-1m to --t-6). Each step is multiplied by the text scale so one
+     setting grows every size together. Step m1 is the one step below the base. */
+  --wk-type-m1: calc(0.8rem * var(--kit-text-scale));
+  --wk-type-0: calc(1rem * var(--kit-text-scale));
+  --wk-type-1: calc(1.25rem * var(--kit-text-scale));
+  --wk-type-2: calc(1.5625rem * var(--kit-text-scale));
+  --wk-type-3: calc(1.953rem * var(--kit-text-scale));
+  --wk-type-4: calc(2.441rem * var(--kit-text-scale));
+  --wk-type-5: calc(3.052rem * var(--kit-text-scale));
+  --wk-type-6: calc(3.815rem * var(--kit-text-scale));
+
+  /* Easings and durations. Source: ORBIT demo/index.html lines 41 and 42. */
+  --wk-ease-out: cubic-bezier(0.25, 1, 0.5, 1);
+  --wk-ease-in-out: cubic-bezier(0.76, 0, 0.24, 1);
+  --wk-ease-in: cubic-bezier(0.32, 0, 0.67, 0);
+  --wk-dur-1: 120ms;
+  --wk-dur-2: 200ms;
+  --wk-dur-3: 320ms;
+  --wk-dur-4: 520ms;
+
+  /* Safe areas. Source: ORBIT demo/index.html line 36 and 37 (--safe-t to --safe-l). */
+  --wk-safe-top: env(safe-area-inset-top, 0px);
+  --wk-safe-right: env(safe-area-inset-right, 0px);
+  --wk-safe-bottom: env(safe-area-inset-bottom, 0px);
+  --wk-safe-left: env(safe-area-inset-left, 0px);
+
+  /* Panel shape: the gutter a centred panel leaves at every viewport edge, the
+     four-rung width ladder and the narrowest a settings column stays readable.
+     Source: WHOMP src/ui/whompPanelShape.ts (PANEL_GUTTER_PX, PANEL_WIDTH,
+     PANEL_COLUMN_MIN_PX) @ 4d8ab06b. Use width: min(var(--wk-panel-dialog), calc(100vw - var(--wk-panel-gutter))). */
+  --wk-panel-gutter: 32px;
+  --wk-panel-prompt: 620px;
+  --wk-panel-dialog: 760px;
+  --wk-panel-panel: 980px;
+  --wk-panel-wide: 1180px;
+  --wk-panel-column-min: 380px;
+
+  /* The family title. Source: whomp docs/design/FAMILY_TITLE_STANDARD.md, round 2.
+     The wordmark size is §1's clamp times the player's text scale; it is read
+     inside a .title-screen, a size container as large as the window, so 12cqw is
+     12vw there (and the phone step caps it at 26cqh, §6). The hit is §1's
+     GLOW WINS period. The phone-step button width stays between 1.5 and 2.4
+     times the wordmark (§4a: 152 and 243 px at 844 x 390). */
+  --wk-wordmark-size: calc(clamp(60px, 12cqw, 150px) * var(--kit-text-scale));
+  --wk-wordmark-hit: 7.2s;
+  --wk-btn-min: calc(var(--wk-wordmark-size) * 1.5);
+  --wk-btn-max: calc(var(--wk-wordmark-size) * 2.4);
+
+  /* Fills the menus share. The chosen chip of a segmented control or a grid
+     (§8b), and the leave row of the pause menu with its ink (§7b). */
+  --wk-chosen: linear-gradient(90deg, var(--wk-pink), #ff6a3f);
+  --wk-leave: linear-gradient(90deg, var(--wk-pink), #c11a52);
+  --wk-leave-ink: #ffb3cf;
+
+  /* The steady panel (§7a): the design size the pause menu and the settings
+     panel are laid out at, never the window's. A .wk-phone chassis uses the
+     phone size, 780 x 340. ui/steady-panel.js scales it down, never up. */
+  --wk-steady-w: 1100px;
+  --wk-steady-h: 680px;
+}
+
+/* The text scale. 1 is Normal. A game sets it on the root from its own setting.
+   Source: WHOMP --whomp-text-scale (src/ui/settingsPanel.ts TEXT_SCALE_VAR),
+   renamed. The WHOMP theme maps its old name onto this one. It sits in its own
+   rule so a themed child does not reset a value the game set on the root. */
+:root {
+  --kit-text-scale: 1;
+}
+
+
+
+/* Layout: one column, a scoreboard. Rows of name, bar and number; one Score a card at headline size. */
+:root {
+  --bg: var(--wk-ground);
+  --panel: var(--wk-cosmos-deep);
+  --raise: var(--wk-cosmos-lift);
+  --well: var(--wk-lifted);
+  --line: var(--wk-rim-soft);
+  --line-strong: var(--wk-rim);
+  --ink: var(--wk-cream);
+  --text: var(--wk-body);
+  --dim: var(--wk-dim);
+  --accent: var(--wk-family);
+  --accent-text: var(--wk-family);
+  --on-accent: var(--wk-on-bright);
+  --good: var(--wk-green);
+  --warn: var(--wk-gold);
+  --bad: var(--wk-pink);
+  --link: var(--wk-cyan);
+  --mine: var(--wk-violet-mist);
+  --track: color-mix(in srgb, var(--wk-violet) 24%, transparent);
+  --plinth: var(--wk-plinth-chip);
+  --plinth-card: var(--wk-plinth-card);
+  --r: var(--wk-r-card);
+  --r-ctl: var(--wk-r-control);
+  --display: var(--wk-font-display);
+  --sans: var(--wk-font);
+  --mono: var(--wk-font-mono);
+  --t-xs: 11px; --t-s: 13px; --t-m: 15px; --t-l: 18px; --t-hl: 34px; --t-xl: 68px;
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) {
+  --bg: color-mix(in srgb, var(--wk-violet) 7%, white);
+  --panel: white;
+  --raise: color-mix(in srgb, var(--wk-violet) 9%, white);
+  --well: color-mix(in srgb, var(--wk-violet) 13%, white);
+  --line: color-mix(in srgb, var(--wk-ground) 13%, transparent);
+  --line-strong: color-mix(in srgb, var(--wk-ground) 30%, transparent);
+  --ink: var(--wk-ground);
+  --text: color-mix(in srgb, var(--wk-ground) 84%, transparent);
+  --dim: color-mix(in srgb, var(--wk-ground) 60%, transparent);
+  --accent-text: color-mix(in srgb, var(--wk-family) 48%, var(--wk-ground));
+  --good: color-mix(in srgb, var(--wk-green) 50%, var(--wk-ground));
+  --warn: color-mix(in srgb, var(--wk-gold) 52%, var(--wk-ground));
+  --bad: color-mix(in srgb, var(--wk-pink) 82%, var(--wk-ground));
+  --link: var(--wk-cyan-shade);
+  --mine: color-mix(in srgb, var(--wk-violet) 78%, var(--wk-ground));
+  --track: color-mix(in srgb, var(--wk-ground) 11%, transparent);
+  --plinth: 0 3px 0 color-mix(in srgb, var(--wk-ground) 11%, transparent);
+  --plinth-card: 0 6px 0 color-mix(in srgb, var(--wk-ground) 13%, transparent);
+  color-scheme: light;
+} }
+:root[data-theme="light"] {
+  --bg: color-mix(in srgb, var(--wk-violet) 7%, white);
+  --panel: white;
+  --raise: color-mix(in srgb, var(--wk-violet) 9%, white);
+  --well: color-mix(in srgb, var(--wk-violet) 13%, white);
+  --line: color-mix(in srgb, var(--wk-ground) 13%, transparent);
+  --line-strong: color-mix(in srgb, var(--wk-ground) 30%, transparent);
+  --ink: var(--wk-ground);
+  --text: color-mix(in srgb, var(--wk-ground) 84%, transparent);
+  --dim: color-mix(in srgb, var(--wk-ground) 60%, transparent);
+  --accent-text: color-mix(in srgb, var(--wk-family) 48%, var(--wk-ground));
+  --good: color-mix(in srgb, var(--wk-green) 50%, var(--wk-ground));
+  --warn: color-mix(in srgb, var(--wk-gold) 52%, var(--wk-ground));
+  --bad: color-mix(in srgb, var(--wk-pink) 82%, var(--wk-ground));
+  --link: var(--wk-cyan-shade);
+  --mine: color-mix(in srgb, var(--wk-violet) 78%, var(--wk-ground));
+  --track: color-mix(in srgb, var(--wk-ground) 11%, transparent);
+  --plinth: 0 3px 0 color-mix(in srgb, var(--wk-ground) 11%, transparent);
+  --plinth-card: 0 6px 0 color-mix(in srgb, var(--wk-ground) 13%, transparent);
+  color-scheme: light;
+}
+*, *::before, *::after { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--text); font: var(--t-m)/1.4 var(--sans);
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0 48px; font-variant-numeric: tabular-nums; -webkit-text-size-adjust: 100%;
+}
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+.top, #view { max-width: 600px; margin-inline: auto; }
+a { color: var(--link); }
+button, input, select, textarea { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; border-radius: 4px; }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+h1, h2, h3, h4, p, ol, ul { margin: 0; }
+.eyebrow { font: 700 var(--t-xs)/1.2 var(--mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--dim); }
+.eyebrow .n { color: var(--accent-text); margin-left: 6px; letter-spacing: 0.04em; }
+.cap { font-size: var(--t-xs); line-height: 1.35; color: var(--dim); }
+.dimmer { color: var(--dim); }
+.empty { color: var(--dim); font-size: var(--t-s); padding: 6px 0; }
+
+/* The bar on top: the name, the build, four tabs. */
+.top { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg); padding-top: 8px; }
+.top-in { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.brand { display: flex; align-items: baseline; gap: 8px; min-width: 0; white-space: nowrap; }
+.brand strong { font: 800 var(--t-l)/1 var(--display); font-synthesis: none; letter-spacing: 0.04em; color: var(--ink); text-transform: uppercase; }
+.stamp { font: var(--t-xs)/1.2 var(--mono); color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; text-align: right; }
+.stamp .judged { display: block; overflow: hidden; text-overflow: ellipsis; }
+.tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin-top: 6px; border-bottom: 1px solid var(--line); }
+.tab { display: flex; align-items: center; justify-content: center; gap: 4px; min-height: 40px; font-size: var(--t-s); font-weight: 600; color: var(--dim); text-decoration: none; border-bottom: 3px solid transparent; }
+.tab.on { color: var(--ink); border-bottom-color: var(--accent); }
+.dot { font: 700 var(--t-xs)/1 var(--mono); background: var(--accent); color: var(--on-accent); border-radius: 9px; padding: 3px 6px; }
+
+/* The one headline: a Score. */
+.hl { font: 800 var(--t-hl)/1 var(--display); font-synthesis: none; color: var(--ink); letter-spacing: 0.01em; }
+.hl-xl { font-size: var(--t-xl); line-height: 0.92; }
+.num { font-weight: 700; color: var(--ink); text-align: right; }
+.num.mine { color: var(--mine); }
+.chg { font: 700 var(--t-xs)/1 var(--mono); text-align: right; white-space: nowrap; color: var(--dim); }
+.chg.up { color: var(--good); } .chg.down { color: var(--bad); } .chg.new { color: var(--link); }
+.chip { display: inline-block; font: 700 10px/1 var(--mono); letter-spacing: 0.1em; padding: 3px 6px; border-radius: 6px; border: 1px solid currentColor; white-space: nowrap; color: var(--dim); }
+.chip-ships { color: var(--good); } .chip-close { color: var(--warn); } .chip-open { color: var(--bad); }
+.bar { display: block; height: 6px; border-radius: 3px; background: var(--track); overflow: hidden; }
+.bar i { display: block; height: 100%; border-radius: 3px; background: var(--accent); }
+.spark polyline { stroke: var(--dim); stroke-width: 1.5; fill: none; } .spark circle { fill: var(--accent); }
+.spark { flex: none; }
+
+/* Home. */
+.hero { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 16px; align-items: end; margin-top: 12px; padding: 14px 16px 14px; background: var(--panel); border: 1px solid var(--line-strong); border-radius: var(--r); box-shadow: var(--plinth-card); }
+.hero-main { display: grid; grid-template-columns: auto 1fr; column-gap: 12px; align-items: end; }
+.hero-main .eyebrow { grid-column: 1 / -1; margin-bottom: 4px; }
+.hero-chg { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; font-size: var(--t-xs); color: var(--dim); padding-bottom: 6px; }
+.hero-chg .chg { font-size: var(--t-s); }
+.hero-side { display: grid; gap: 2px; padding-left: 14px; border-left: 1px solid var(--line); }
+.mid { display: flex; align-items: baseline; gap: 8px; }
+.mid b { font: 700 22px/1.1 var(--sans); color: var(--ink); }
+.five { font-size: var(--t-xs); color: var(--dim); }
+.block { margin-top: 16px; }
+.block > .eyebrow { margin-bottom: 4px; }
+.block > h3.eyebrow { margin-top: 20px; }
+.below { margin-top: 28px; padding-top: 16px; border-top: 1px solid var(--line); }
+.two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
+/* The first screen is the whole screen on a phone: what comes after it starts under the fold. */
+.first { display: flow-root; }
+@media (max-width: 560px) { .first { min-height: calc(100vh - 72px); } }
+.mini { list-style: none; padding: 0; }
+.mini a { display: flex; align-items: center; gap: 8px; min-height: 30px; color: var(--text); text-decoration: none; font-size: var(--t-s); border-bottom: 1px solid var(--line); }
+.mini li:last-child a { border-bottom: 0; }
+.mini .name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* A row: name, weight, bar, number, change. */
+.rows { display: grid; }
+.row { display: grid; grid-template-columns: minmax(0, 1fr) auto 64px 34px 34px; align-items: center; gap: 8px; width: 100%; min-height: 44px; padding: 4px 0; background: none; border: 0; border-bottom: 1px solid var(--line); text-align: left; text-decoration: none; color: var(--text); cursor: pointer; }
+.row .name { color: var(--ink); font-size: var(--t-s); line-height: 1.25; overflow-wrap: anywhere; }
+.row .wt { font: var(--t-xs)/1 var(--mono); color: var(--dim); }
+.row .chip { grid-column: 2 / -1; justify-self: end; }
+.row > .bar { grid-column: 3; } .row > .num { grid-column: 4; } .row > .chg { grid-column: 5; }
+[data-block="areas"] .row { min-height: 36px; padding: 0; }
+.rowwrap.on { background: var(--raise); margin-inline: -10px; padding-inline: 10px; border-radius: var(--r-ctl); }
+.rowwrap.on > .row { border-bottom-color: transparent; }
+.rows.compact .row { grid-template-columns: 58px auto minmax(0, 1fr) 32px; min-height: 0; height: 19px; padding: 0; border: 0; cursor: inherit; font-size: 12px; }
+.rows.compact .row .name { font-size: 12px; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rows.compact .row > .bar { grid-column: 3; } .rows.compact .row > .num { grid-column: 4; font-size: 12px; }
+.rows.compact .row > .none { grid-column: 3 / -1; justify-self: end; font-size: var(--t-xs); color: var(--dim); }
+.row.out .name { color: var(--dim); } .row.out .bar i { background: var(--dim); }
+.n-polish .tag { background: var(--warn); }
+.swap { color: var(--ink); }
+.wl { margin-top: 6px; text-wrap: balance; }
+.why { padding: 2px 0 12px; display: grid; gap: 8px; }
+.why2 { font-size: var(--t-s); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
+.how { font-size: var(--t-xs); color: var(--dim); } .how b { color: var(--text); }
+.more, .count { justify-self: start; min-height: 36px; padding: 0 12px; background: none; border: 1px solid var(--line-strong); border-radius: var(--r-ctl); font-size: var(--t-xs); font-weight: 600; color: var(--text); cursor: pointer; }
+.more { color: var(--link); font-size: var(--t-s); }
+.count.on, .more[aria-expanded="true"] { background: var(--well); color: var(--ink); }
+.ev { display: grid; gap: 6px; font-size: var(--t-s); overflow-wrap: anywhere; }
+.ev h4, .fold h4 { font: 700 var(--t-xs)/1.2 var(--mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--dim); margin-top: 8px; }
+.ul { padding-left: 18px; display: grid; gap: 4px; font-size: var(--t-s); overflow-wrap: anywhere; }
+.ul small, .ev small, .fold small { display: block; color: var(--dim); font-size: var(--t-xs); }
+.ul.time { list-style: none; padding-left: 0; }
+code { font: var(--t-xs) var(--mono); color: var(--dim); }
+.carried { color: var(--warn); font-size: var(--t-xs); }
+q { color: var(--ink); }
+
+/* Cards. */
+.cards { display: grid; gap: 12px; margin-top: 8px; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); box-shadow: var(--plinth); padding: 12px; scroll-margin-top: 104px; }
+.card.item { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 12px; align-items: start; }
+.card.item:not(.open) { cursor: pointer; }
+.card.open { border-color: var(--line-strong); }
+.card.item.open { row-gap: 6px; align-items: center; }
+.card.item.open > .card-main { display: contents; }
+.card.item.open > .card-main > * { grid-column: 1 / -1; }
+.card.item.open > .card-main > .card-head { grid-column: 2; }
+.card.item.open > .th { width: 44px; }
+.card-main { min-width: 0; display: grid; gap: 6px; }
+.card-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: center; width: 100%; padding: 0; background: none; border: 0; text-align: left; cursor: pointer; }
+div.card-head { cursor: default; }
+.card-id { display: grid; gap: 4px; min-width: 0; }
+.card-name { font: 700 var(--t-m)/1.2 var(--sans); color: var(--ink); margin: 0; overflow-wrap: anywhere; }
+h1.card-name { font-size: var(--t-l); }
+.card-sub { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: var(--t-xs); color: var(--dim); }
+.card-score { display: flex; align-items: baseline; gap: 6px; }
+.card-score .chg { min-width: 24px; }
+.card.line { display: grid; gap: 6px; }
+.th { display: block; width: 56px; aspect-ratio: 390 / 844; max-width: 100%; border-radius: 8px; background: var(--well) center / cover no-repeat; border: 1px solid var(--line); }
+.th-none { background-image: repeating-linear-gradient(135deg, transparent 0 6px, var(--line) 6px 7px); }
+.th-big { width: min(100%, 300px); border-radius: 12px; margin-inline: auto; }
+.meta { font-size: var(--t-s); color: var(--dim); } .meta b { color: var(--ink); }
+.hist { display: flex; align-items: flex-start; gap: 8px; font-size: var(--t-xs); color: var(--dim); } .hist b { color: var(--ink); }
+.counts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+.fold { display: grid; gap: 8px; padding: 10px 0 2px; font-size: var(--t-s); overflow-wrap: anywhere; }
+.notes { list-style: none; padding-left: 0; gap: 10px; }
+.tag { font: 700 10px/1 var(--mono); letter-spacing: 0.1em; padding: 2px 5px; border-radius: 5px; background: var(--bad); color: var(--on-accent); }
+.n-done .tag { background: var(--good); } .tag.rec { background: var(--accent); }
+.when { font: var(--t-xs) var(--mono); color: var(--accent-text); }
+.events { gap: 10px; }
+.back { display: inline-flex; align-items: center; min-height: 40px; margin-top: 6px; font-size: var(--t-s); font-weight: 600; text-decoration: none; }
+.group { margin-top: 22px; }
+.group-head { display: flex; align-items: end; justify-content: space-between; gap: 12px; }
+.group-head h2 { font: 700 var(--t-l)/1.2 var(--sans); color: var(--ink); }
+
+/* Finding things. */
+.tools { display: grid; gap: 8px; margin-top: 12px; }
+input[type="search"], input[type="number"], input[type="text"], select, textarea { min-height: 40px; padding: 8px 10px; background: var(--panel); border: 1px solid var(--line-strong); border-radius: var(--r-ctl); color: var(--ink); max-width: 100%; }
+textarea { width: 100%; resize: vertical; }
+.picks { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 8px; }
+.pick { display: grid; gap: 2px; min-width: 0; } .pick span { font: 700 10px/1.2 var(--mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--dim); }
+.pick select { width: 100%; }
+.group-head .pick { width: 132px; flex: none; } .group-head select { min-height: 36px; padding: 4px 8px; font-size: var(--t-s); }
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: 0 14px; background: var(--accent); color: var(--on-accent); border: 0; border-radius: var(--r-ctl); font-weight: 700; font-size: var(--t-s); text-decoration: none; cursor: pointer; box-shadow: var(--plinth); }
+.btn.ghost { background: none; color: var(--link); border: 1px solid var(--line-strong); box-shadow: none; }
+.own { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 8px; } .own .btn { justify-self: start; }
+.note { display: grid; gap: 6px; } .note label { font-size: var(--t-xs); color: var(--dim); } .note .btn { justify-self: start; }
+.wt-edit { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; } .wt-edit input { width: 72px; }
+
+/* For you. */
+.q { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 12px; margin-top: 8px; display: grid; gap: 8px; box-shadow: var(--plinth); }
+.q-text { color: var(--ink); font-weight: 600; }
+.opts { list-style: none; padding: 0; display: grid; gap: 8px; }
+.opts li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 8px; align-items: center; padding-top: 8px; border-top: 1px solid var(--line); }
+.opt-label { grid-column: 1 / -1; font-size: var(--t-s); }
+.line { font-size: var(--t-s); color: var(--ink); overflow-wrap: anywhere; user-select: all; }
+.wrow { display: grid; grid-template-columns: minmax(0, 1fr) minmax(110px, 1.2fr) 40px; gap: 10px; align-items: center; min-height: 44px; border-bottom: 1px solid var(--line); font-size: var(--t-s); }
+.wrow input { width: 100%; accent-color: var(--accent); }
+.save { font: var(--t-xs) var(--mono); color: var(--accent-text); min-height: 1em; }
+
+/* History. */
+.points { list-style: none; padding: 0; display: grid; gap: 10px; }
+.point { padding: 10px 0 10px 12px; border-left: 3px solid var(--line-strong); display: grid; gap: 4px; font-size: var(--t-s); }
+.point.now { border-left-color: var(--accent); }
+.point-head { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 8px; align-items: baseline; }
+.point-name { color: var(--ink); font-weight: 600; } .point .num { font-size: var(--t-l); }
+.cmp { width: 100%; border-collapse: collapse; font-size: var(--t-s); margin-top: 8px; }
+.cmp th { font: 700 10px/1.2 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--dim); text-align: right; padding: 6px 4px; }
+.cmp th:first-child { text-align: left; }
+.cmp td { padding: 8px 4px; border-top: 1px solid var(--line); } .cmp td.name { overflow-wrap: anywhere; } .cmp td.num { width: 40px; } .cmp td:last-child { width: 40px; text-align: right; }
+.cmp a { color: var(--text); }
+.toast { position: fixed; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); max-width: calc(100% - 32px); padding: 10px 14px; background: var(--raise); color: var(--ink); border: 1px solid var(--line-strong); border-radius: var(--r-ctl); font-size: var(--t-s); box-shadow: var(--plinth-card); z-index: 20; }
+@media (min-width: 560px) { .card.item { grid-template-columns: 72px minmax(0, 1fr); } .th { width: 72px; } .card.item.open > .th { width: 56px; } .th-big { width: min(100%, 300px); } }
+@media (prefers-reduced-motion: no-preference) { .bar i { transition: width 240ms var(--wk-ease-out); } }
+
+</style>
+<header class="top"><div class="top-in"><div class="brand"><span class="eyebrow">Polish dossier</span><strong>Dossier</strong></div><span class="stamp">Reviewed 12-12<span class="judged">judged at c22f70f, 0 commits since</span></span></div><nav class="tabs" id="tabs" aria-label="Sections"><a href="#game" class="tab on" aria-current="page">Game</a><a href="#all" class="tab">Everything</a><a href="#you" class="tab">For you</a><a href="#history" class="tab">History</a></nav></header>
+<main id="view"><div class="first"><div class="game" data-card="game" data-score="68"><section class="hero" data-block="hero"><div class="hero-main"><span class="eyebrow">Score</span><b class="hl hl-xl" data-score="68">68</b><span class="hero-chg"><span class="chg"></span></span></div><div class="hero-side"><span class="eyebrow">Vision</span><span class="mid"><b>37%</b><span class="chg"></span></span><span class="five">of the v1 plan built</span></div></section><section class="block" data-block="areas"><h2 class="eyebrow">Areas</h2><div class="rows"><a class="row" href="#area--docs" data-row="area:docs" data-q="58" data-w="21"><span class="name">Documentation</span><span class="wt">×21</span><span class="bar" aria-hidden="true"><i style="width:58%"></i></span><span class="num">58</span><span class="chg"></span></a><a class="row" href="#area--safety" data-row="area:safety" data-q="79" data-w="26"><span class="name">Safety model and tiered autonomy</span><span class="wt">×26</span><span class="bar" aria-hidden="true"><i style="width:79%"></i></span><span class="num">79</span><span class="chg"></span></a><a class="row" href="#area--eng" data-row="area:eng" data-q="75" data-w="14"><span class="name">Engineering craft</span><span class="wt">×14</span><span class="bar" aria-hidden="true"><i style="width:75%"></i></span><span class="num">75</span><span class="chg"></span></a><a class="row" href="#area--test" data-row="area:test" data-q="77" data-w="12"><span class="name">Testing and verification</span><span class="wt">×12</span><span class="bar" aria-hidden="true"><i style="width:77%"></i></span><span class="num">77</span><span class="chg"></span></a><a class="row" href="#area--ops" data-row="area:ops" data-q="61" data-w="16"><span class="name">Operations</span><span class="wt">×16</span><span class="bar" aria-hidden="true"><i style="width:61%"></i></span><span class="num">61</span><span class="chg"></span></a><a class="row" href="#area--showcase" data-row="area:showcase" data-q="56" data-w="14"><span class="name">Showcase readiness</span><span class="wt">×14</span><span class="bar" aria-hidden="true"><i style="width:56%"></i></span><span class="num">56</span><span class="chg"></span></a></div><p class="cap wl">The Score is the weighted mean of the areas, by the × numbers.</p></section></div><div class="two"><section class="block" data-block="lowest"><h2 class="eyebrow">Lowest five</h2><ol class="mini"><li><a href="#area--showcase--c-showcase-evidence"><span class="name">Evidence it works</span><span class="num">30</span></a></li><li><a href="#area--docs--c-docs-architecture"><span class="name">Architecture doc</span><span class="num">35</span></a></li><li><a href="#area--ops--c-ops-first-run"><span class="name">First run end to end</span><span class="num">38</span></a></li><li><a href="#area--docs--c-docs-repo-meta"><span class="name">Repo metadata</span><span class="num">50</span></a></li><li><a href="#area--docs--c-docs-claims"><span class="name">Claims match the code</span><span class="num">53</span></a></li></ol></section><section class="block" data-block="moved"><h2 class="eyebrow">Moved since last time</h2><ol class="mini"><li class="dimmer">Nothing moved.</li></ol></section></div></div><section class="block below" data-block="next"><h2 class="eyebrow">Build next</h2><ol class="ul"><li><a href="#area--docs--c-docs-claims"><b>Claims match the code</b></a> <small>Documentation, Score 53, Vision 0%</small><ul class="ul"><li>v1: Auto-merge wording matches the direct squash-merge <code>merge-wording</code></li><li>v1: Says what leaves GitHub: model calls in the audit sprint, Telegram and ntfy pings <code>data-flow</code></li><li>v1: The quickstart dry run scans diffs on a fresh install, or says it does not <code>quickstart-true</code></li></ul></li><li><a href="#area--docs--c-docs-architecture"><b>Architecture doc</b></a> <small>Documentation, Score 35, Vision 0%</small><ul class="ul"><li>v1: ARCHITECTURE.md exists and maps every module <code>arch-doc</code></li><li>v1: Lists every write gate with file and line <code>gates</code></li><li>v1: States the known gaps honestly <code>known-gaps</code></li></ul></li><li><a href="#area--ops--c-ops-first-run"><b>First run end to end</b></a> <small>Operations, Score 38, Vision 0%</small><ul class="ul"><li>v1: A command seeds checkpoints for new repos <code>seed-path</code></li><li>v1: The scan creates or refreshes the local clone it reads <code>clone-path</code></li><li>v1: The gap is written down until it is fixed <code>documented</code></li></ul></li><li><a href="#area--showcase--c-showcase-story"><b>Story for a cold reviewer</b></a> <small>Showcase readiness, Score 55, Vision 0%</small><ul class="ul"><li>v1: The design is written up in one place <code>design-doc</code></li><li>v1: A worked example shows tiering on real output <code>example</code></li><li>v1: The README links both <code>readme-links</code></li></ul></li><li><a href="#area--showcase--c-showcase-evidence"><b>Evidence it works</b></a> <small>Showcase readiness, Score 30, Vision 0%</small><ul class="ul"><li>v1: A synthetic delta and the real review and apply output are checked in <code>example-run</code></li><li>v1: The example says how to regenerate it <code>regenerable</code></li><li>v1: A test fails if the example goes stale <code>tested</code></li></ul></li></ol><p class="cap">Ranked by how far each row sits under 78 and its Vision under 80%, times its weights. A target never changes a number.</p></section><section class="block below" data-block="read"><h2 class="eyebrow">How to read it</h2><ul class="ul"><li>A Score is a whole number from 0 to 100. It is the weighted mean of the numbers printed under it.</li><li>78 ships. 70 is close. Under 70 is open.</li><li>Vision is the share of the v1 plan that exists and works.</li><li>Art is the blind art judges’ score.</li></ul></section></main>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+<script type="application/json" id="page-data">{"game":"picket","title":"Picket","updated":"2026-12-12T04:05Z","ship":78,"close":70,"polish":85,"rubric":true,"vmark":80,"points":[{"id":"review-1","kind":"snapshot","snap":"review-1","pk":"review-1","date":"2026-12-12","label":"Polish round 0","base":0,"rules":{},"files":{},"aw":{"docs":21,"safety":26,"eng":14,"test":12,"ops":16,"showcase":14}}],"snaps":{"review-1":{"date":"2026-12-12","label":"Polish round 0","sha":"c22f70fd9e37b124e5e5a7afb4e0b90b6ce67fa3","judges":"Polish rater","src":".github/polish/POLISH_2026-12-12_picket.md"}},"files":{},"areas":[{"id":"docs","name":"Documentation","note":"A cold reviewer must learn what Picket does, and trust what it says, in two minutes.","summary":"","gaps":[],"rows":["docs.readme","docs.claims","docs.setup","docs.architecture","docs.site","docs.repo-meta"],"groups":[]},{"id":"safety","name":"Safety model and tiered autonomy","note":"The project's whole claim is that it only acts alone where that is safe.","summary":"","gaps":[],"rows":["safety.tiering","safety.dry-run","safety.redaction","safety.automerge","safety.drafting","safety.ci-hardening"],"groups":[]},{"id":"eng","name":"Engineering craft","note":"A reviewer reads the code to judge how Kevin builds.","summary":"","gaps":[],"rows":["eng.structure","eng.resilience","eng.lint","eng.cli","eng.shell"],"groups":[]},{"id":"test","name":"Testing and verification","note":"Safety claims are only as good as the tests that pin them.","summary":"","gaps":[],"rows":["test.unit","test.safety-tests","test.ci-tests"],"groups":[]},{"id":"ops","name":"Operations","note":"Picket is a bot; it has to run unattended and recover.","summary":"","gaps":[],"rows":["ops.first-run","ops.schedule","ops.config","ops.notify","ops.cost"],"groups":[]},{"id":"showcase","name":"Showcase readiness","note":"The bar: a hiring reviewer at an AI lab opens this cold from the portfolio.","summary":"","gaps":[],"rows":["showcase.story","showcase.evidence","showcase.license","showcase.hygiene"],"groups":[]}],"kinds":{},"balance":[],"w":{"areas":{"docs":21,"safety":26,"eng":14,"test":12,"ops":16,"showcase":14},"cats":{"docs.readme":5,"docs.claims":5,"docs.setup":3,"docs.architecture":4,"docs.site":3,"docs.repo-meta":1,"safety.tiering":5,"safety.dry-run":5,"safety.redaction":5,"safety.automerge":4,"safety.drafting":4,"safety.ci-hardening":3,"eng.structure":4,"eng.resilience":3,"eng.lint":3,"eng.cli":2,"eng.shell":2,"test.unit":5,"test.safety-tests":4,"test.ci-tests":3,"ops.first-run":5,"ops.schedule":3,"ops.config":3,"ops.notify":2,"ops.cost":3,"showcase.story":5,"showcase.evidence":4,"showcase.license":2,"showcase.hygiene":3}},"rows":{"docs.readme":{"name":"README first screen","area":"docs","s":{"review-1":{"q":65,"v":25,"why":"Polish craft 7.0, fit 6.0, weight 5. One-line pitch (README.md:3-5), a tier table (README.md:21-25), a quickstart (README.md:30-58) and test commands (README.md:88-93). It does not mention the deep-audit sprint (bin/audit-sprint.sh), model-drafted fixes (picket/fix_proposer.py) or the orphan-alert pass (bin/run-once.sh:57-62), and has no status line. It says Python 3.11+ (README.md:86) while ruff targets py39 (pyproject.toml:7). Serves the tiered-autonomy pitch, but hides the most AI-relevant layer from the reviewer the portfolio is aimed at.","next":"After PR #6 lands: add all-passes, status and arch-link to README.md.","conf":"high","ev":["README.md:21","README.md:86","bin/audit-sprint.sh","picket/fix_proposer.py:1","pyproject.toml:7"],"judge":"Polish rater, round 0","model":"Claude","src":".github/polish/POLISH_2026-12-12_picket.md","eid":"r0001","t":"2026-12-12T04:05Z","v1a":{"what-why":true,"all-passes":false,"status":false,"arch-link":false},"at":"review-1"}},"planned":"What, why, all three passes, how to run, one real example, status and known gaps, all on the first screen.","rubric":{"v1":[{"id":"what-why","text":"First lines say what Picket is and why"},{"id":"all-passes","text":"Names every pass: diff scan, auto-merge, orphan alerts, deep-audit sprint"},{"id":"status","text":"A status line with known gaps"},{"id":"arch-link","text":"Links the architecture doc and the worked example"}],"checks":[]}},"docs.claims":{"name":"Claims match the code","area":"docs","s":{"review-1":{"q":53,"v":0,"why":"Polish craft 5.5, fit 5.0, weight 5. README.md:77-80 says the add-on 'enables auto-merge', but automerge.py:209-216 squash-merges directly. README.md:67-68 says nothing leaves your GitHub, but the audit sprint sends file content to the claude CLI (fix_proposer.py:130) and alerts go to Telegram or ntfy (apply.py:74-99). README.md:47-51 promises a working dry run, but on a fresh install the diff scan skips every repo (delta.py:45-47). Each mismatch weakens the 'safe by design' message the project is built on.","next":"After PR #6: fix merge-wording and data-flow in README.md; quickstart-true needs the first-run fix.","conf":"high","ev":["README.md:67","README.md:77","picket/automerge.py:209","picket/fix_proposer.py:130","picket/delta.py:45"],"judge":"Polish rater, round 0","model":"Claude","src":".github/polish/POLISH_2026-12-12_picket.md","eid":"r0002","t":"2026-12-12T04:05Z","v1a":{"merge-wording":false,"data-flow":false,"quickstart-true":false},"at":"review-1"}},"planned":"Every claim in README and the overview site is true of the code at HEAD, or worded to match it.","rubric":{"v1":[{"id":"merge-wording","text":"Auto-merge wording matches the direct squash-merge"},{"id":"data-flow","text":"Says what leaves GitHub: model calls in the audit sprint, Telegram and ntfy pings"},{"id":"quickstart-true","text":"The quickstart dry run scans diffs on a fresh install, or says it does not"}],"checks":[]}},"docs.setup":{"name":"SETUP guide","area":"docs","s":{"review-1":{"q":75,"v":33,"why":"Polish craft 8.0, fit 7.0, weight 3. Exact least-privilege permission table (SETUP.md:16-24), an explicit no-Administration rule (SETUP.md:26-27) and safe key storage with chmod (SETUP.md:42-47). Covers the App well; does not say the audit sprint also needs the claude CLI, and does not point to how the passes fit together.","next":"Add arch-link and model-cli to SETUP.md.","conf":"high","ev":["SETUP.md:16","SETUP.md:42"],"judge":"Polish rater, round 0","model":"Claude","src":".github/polish/POLISH_2026-12-12_picket.md","eid":"r0003","t":"2026-12-12T04:05Z","v1a":{"perms":true,"model-cli":false,"arch-link":false},"at":"review-1"}},"planned":"App setup plus every other prerequisite, and a pointer to the architecture doc.","rubric":{"v1":[{"id":"perms","text":"Least-privilege permission table"},{"id":"model-cli","text":"Names the claude CLI as a prerequisite of the audit sprint"},{"id":"arch-link","text":"Links the architecture doc"}],"checks":[]}},"docs.architecture":{"name":"Architecture doc","area":"docs","s":{"review-1":{"q":35,"v":0,"why":"Polish craft 3.5, fit 3.5, weight 4. No architecture doc exists. The design lives only in module docstrings (picket/audit_ledger.py:1-11, picket/fix_proposer.py:1-19, picket/automerge.py:1-19), and five modules have none (picket/tiers.py, picket/review.py, picket/delta.py). The tiered-autonomy design is the point of the project and is not written down in one place.","next":"Write ARCHITECTURE.md (arch-doc, gates, known-gaps).","conf":"high","ev":["picket/audit_ledger.py:1","picket/automerge.py:1","picket/tiers.py:1"],"judge":"Polish rater, round 0","model":"Claude","src":".github/polish/POLISH_2026-12-12_picket.md","eid":"r0004","t":"2026-12-12T04:05Z","v1a":{"arch-doc":false,"gates":false,"known-gaps":false},"at":"review-1"}},"planned":"One page: the passes, the data flow, every safety gate with its file, the state files, and known gaps.","rubric":{"v1":[{"id":"arch-doc","text":"ARCHITECTURE.md exists and maps every module"},{"id":"gates","text":"Lists every write gate with file and line"},{"id":"known-gaps","text":"States the known gaps honestly"}],"checks":[]}},"docs.site":{"name":"Overview site","area":"docs","s":{"review-1":{"q":70,"v":50,"why":"Polish craft 7.5, fit 6.5, weight 3. Single static page with reduced-motion support (docs/index.html:153) and mobile breakpoints (docs/index.html:50, docs/index.html:110); local assets resolve (docs/favicon.svg). Read as code only; not rendered in a browser in this pass. Matches the README, so it carries the same gaps: no audit sprint, no model drafting.","next":"Add all-passes to docs/index.html after the README settles; render-check it.","conf":"medium","ev":["docs/index.html:153","docs/index.html:50","docs/favicon.svg"],"judge":"Polish rater, round 0","model":"Claude","src":".github/polish/POLISH_2026-12-12_picket.md","eid":"r0005","t":"2026-12-12T04:05Z","v1a":{"matches-readme":true,"all-passes":false},"ck":{"local-links":"pass"},"at":"review-1"}},"planned":"Same story as the README, all passes named, checked in a browser on phone and desktop.","rubric":{"v1":[{"id":"matches-readme","text":"Says the same things as the README"},{"id":"all-passes","text":"Names the deep-audit sprint and model drafting"}],"checks":[{"id":"local-links","text":"Every local asset link resolves","how":"code"}]}},"docs.repo-meta":{"name":"Repo metadata","area":"docs","s":{"review-1":{"q":50,"v":0,"why":"Polish craft 5.0, fit 5.0, weight 1. Description is set, but the repo has no homepage field and no topics (GitHub API, read 2026-12-12), while the README links the site (README.md:7). A reviewer on the GitHub page does not see the site link in the sidebar.","next":"Owner setting: set homepage and topics.","conf":"high","ev":["README.md:7"],"judge":"Polish rater, round 0","model":"Claude","src":".github/polish/POLISH_2026-12-12_picket.md","eid":"r0006","t":"2026-12-12T04:05Z","v1a":{"homepage":false},"at":"review-1"}},"planned":"Homepage set to the overview site; a few topics.","rubric":{"v1":[{"id":"homepage","text":"Homepage field points at the overview site"}],"checks":[]}},"safety.tiering":{"name":"Tier classification","area":"safety","s":{"review-1":{"q":83,"v":67,"why":"Polish craft 8.0, fit 8.5, weight 5. classify_finding checks secrets first, then auth/payment, then dependencies, and defaults to review (picket/tiers.py:99-141). Path markers match substrings (picket/tiers.py:81-85), so 'author' reads as auth: over-escalation, the safe direction. No docstrings on the rules. Six tests (tests/test_tiers.py). Implements the three-tier promise exactly; ambiguous input lands in tier 2.","next":"Add rules-documented (docstrings in picket/tiers.py).","conf":"high","ev":["picket/tiers.py:99","picket/tiers.py:81","tests/test_tiers.py:30"],"judge":"Polish rater, round 0","model":"Claude","src":".github/polish/POLISH_2026-12-12_picket.md","eid":"r0017","t":"2026-12-12T04:05Z","v1a":{"order":true,"default-review":true,"rules-documented":false},"at":"review-1"}},"planned":"Same rules, each documented beside the code, with a table test over edge paths.","rubric":{"v1":[{"id":"order","text":"Secret before auth/payment before dependency"},{"id":"default-review","text":"Unknown findings default to tier 2"},{"id":"rules-documented","text":"Each rule explained beside the code"}],"checks":[]}},"safety.dry-run":{"name":"Dry-run default and live gates","area":"safety","s":{"review-1":{"q":88,"v":67,"why":"Polish craft 8.5, fit 9.0, weight 5. A write needs --live, --execute and an allowlisted repo (picket/apply.py:142-143, picket/apply.py:330-331); the allowlist ships empty (config/live_allowlist.txt); checkpoints are written only on live runs (picket/apply.py:311); the audit sprint is shadow by default (picket/fix_proposer.py:204). Tested (tests/test_apply_and_escalate.py:46). Exactly the 'dry-run safe' promise in README.md:27-28.","next":"Add pipeline-dry-test.","conf":"high","ev":["picket/apply.py:142","picket/apply.py:311","config/live_allowlist.txt","tests/test_apply_and_escalate.py:46"],"judge":"Polish rater, round 0","model":"Claude","src":".github/polish/POLISH_2026-12-12_picket.md","eid":"r0018","t":"2026-12-12T04:05Z","v1a":{"default-dry":true,"allowlist-empty":true,"pipeline-dry-test":false},"ck":{"three-gates":"pass"},"at":"review-1"}},"planned":"Every pass gated the same way, with one test that runs the scan pipeline in dry-run and sees zero write commands.","rubric":{"v1":[{"id":"default-dry","text":"Every CLI defaults to dry-run or shadow"},{"id":"allowlist-empty","text":"The allowlist ships empty"},{"id":"pipeline-dry-test","text":"A test runs review then apply in dry-run and records no runner call"}],"checks":[{"id":"three-gates","text":"live, execute and allowlist are all required","how":"code"}]}},"safety.redaction":{"name":"Secret redaction","area":"safety","s":{"review-1":{"q":83,"v":67,"why":"Polish craft 8.0, fit 8.5, weight 5. Values are masked at the source and key names kept (picket/redact.py:21-35, picket/sec_scan.py:143); the deep sweep redacts too (picket/auditors.py); CI does not upload state/ (.github/workflows/picket.yml:49-53). Eight tests (tests/test_redact.py, tests/test_sec_scan_redaction.py). Keeps alerts actionable without exposing the value, which is the stated aim.","next":"Add per-exit-tests.","conf":"high","ev":["picket/redact.py:21","picket/sec_scan.py:143",".github/workflows/picket.yml:49","tests/test_sec_scan_redaction.py:39"],"judge":"Polish rater, round 0","model":"Claude","src":".github/polish/POLISH_2026-12-12_picket.md","eid":"r0019","t":"2026-12-12T04:05Z","v1a":{"mask-at-source":true,"no-artifact":true,"per-exit-tests":false},"at":"review-1"}},"planned":"Masking at every exit (ledger, digest, logs) with a test per exit.","rubric":{"v1":[{"id":"mask-at-source","text":"Evidence is masked where the finding is made"},{"id":"no-artifact","text":"CI never publishes state/"},{"id":"per-exit-tests","text":"A test per exit (ledger, digest, notification)"}],"checks":[]}},"safety.automerge":{"name":"Trusted-author auto-merge","area":"safety","s":{"review-1":{"q":75,"v":50,"why":"Polish craft 7.5, fit 7.5, weight 4. evaluate_pr is a pure function that lists every reason to skip (picket/automerge.py:93-117); eighteen tests (tests/test_automerge.py:35-238). A security item is held for the owner. Matches the 'only when green, not a fork, no sensitive path' rule; the held item keeps it from full marks.","next":"Owner decides on owner-item (details in the worker report).","conf":"medium","ev":["picket/automerge.py:93","tests/test_automerge.py:47"],"judge":"Polish rater, round 0","model":"Claude","src":".github/polish/POLISH_2026-12-12_picket.md","eid":"r0020","t":"2026-12-12T04:05Z","v1a":{"pure-decision":true,"owner-item":false},"at":"review-1"}},"planned":"Fail-closed on every unknown input, each case pinned by a test.","rubric":{"v1":[{"id":"pure-decision","text":"The merge decision is a pure, tested function"},{"id":"owner-item","text":"The held security item is resolved"}],"checks":[]}},"safety.drafting":{"name":"Model-drafted fix safety","area":"safety","s":{"review-1":{"q":63,"v":67,"why":"Polish craft 6.0, fit 6.5, weight 4. Shadow by default (picket/fix_proposer.py:204); a second model call must PASS, else the finding escalates (picket/fix_proposer.py:229-233); tested (tests/test_fix_proposer.py:119). On main there is no git apply check or file-scope check before the review; open PR #6 adds both. A further security item is held for the owner. Fits 'only asks you about the rest', but the hard gates are not yet on main.","next":"Land PR #6 (hard-gates); then re-rate.","conf":"medium","ev":["picket/fix_proposer.py:204","picket/fix_proposer.py:229","tests/test_fix_proposer.py:119"],"judge":"Polish rater, round 0","model":"Claude","src":".github/polish/POLISH_2026-12-12_picket.md","eid":"r0021","t":"2026-12-12T04:05Z","v1a":{"shadow-default":true,"fallback":true,"hard-gates":false},"at":"review-1"}},"planned":"Deterministic gates before any model review; repo text treated as data; every gate tested.","rubric":{"v1":[{"id":"shadow-default","text":"Shadow by default"},{"id":"fallback","text":"Any failed check escalates instead of opening a PR"},{"id":"hard-gates","text":"apply-check and file-scope check before review"}],"checks":[]}},"safety.ci-hardening":{"name":"Workflow permissions","area":"safety","s":{"review-1":{"q":73,"v":33,"why":"Polish craft 7.0, fit 7.5, weight 3. test.yml and picket.yml are read-only (.github/workflows/test.yml:8-9, .github/workflows/picket.yml:16-17); auto-merge.yml runs on pull_request_target without checking out PR code and only for dependabot (.github/workflows/auto-merge.yml:16). Actions are pinned by tag, not commit. A security item is held for the owner. Mostly least-privilege, which matches the project's own advice.","next":"After dependabot PRs #3-#5: sha-pin and owner-item.","conf":"medium","ev":[".github/workflows/test.yml:8",".github/workflows/auto-merge.yml:16"],"judge":"Polish rater, round 0","model":"Claude","src":".github/polish/POLISH_2026-12-12_picket.md","eid":"r0022","t":"2026-12-12T04:05Z","v1a":{"least-perm":true,"sha-pin":false,"owner-item":false},"at":"review-1"}},"planned":"Least privilege everywhere, actions pinned by commit, held item resolved.","rubric":{"v1":[{"id":"least-perm","text":"Each workflow declares minimal permissions"},{"id":"sha-pin","text":"Third-party actions pinned by commit"},{"id":"owner-item","text":"The held security item is resolved"}],"checks":[]}},"eng.structure":{"name":"Module structure","area":"eng","s":{"review-1":{"q":80,"v":50,"why":"Polish craft 8.0, fit 8.0, weight 4. Fifteen modules with one job each; a Runner protocol makes every shell-out injectable (picket/apply.py:22-49), which is why the tests need no network. tiers, review, delta, checkpoints and prefilter have no module docstring (picket/tiers.py:1). The seams follow the passes, so each tier rule can be read alone.","next":"Add module-docs.","conf":"high","ev":["picket/apply.py:22","picket/tiers.py:1"],"judge":"Polish rater, round 0","model":"Claude","src":".github/polish/POLISH_2026-12-12_picket.md","eid":"r0007","t":"2026-12-12T04:05Z","v1a":{"injectable":true,"module-docs":false},"at":"review-1"}},"planned":"Same structure, every module opens with a docstring saying its job.","rubric":{"v1":[{"id":"injectable","text":"External commands go through an injectable runner"},{"id":"module-docs","text":"Every module has a docstring"}],"checks":[]}},"eng.resilience":{"name":"Error handling","area":"eng","s":{"review-1":{"q":78,"v":50,"why":"Polish craft 7.5, fit 8.0, weight 3. One bad repo is skipped with a warning (picket/prefilter.py:208-216); an unreadable alert endpoint counts as none, with a warning (picket/prefilter.py:157-166); one failed merge does not stop the rest (picket/automerge.py:215-220). But bin/run-once.sh:28 prints only '(skipped \u003crepo>)' and hides the reason. Keeps the 'quiet helper' running across a whole account.","next":"Add skip-reason in bin/run-once.sh.","conf":"high","ev":["picket/prefilter.py:208","picket/automerge.py:215","bin/run-once.sh:28"],"judge":"Polish rater, round 0","model":"Claude","src":".github/polish/POLISH_2026-12-12_picket.md","eid":"r0008","t":"2026-12-12T04:05Z","v1a":{"isolation":true,"skip-reason":false},"at":"review-1"}},"planned":"Isolated failures, each skip with its reason, summarised at the end.","rubric":{"v1":[{"id":"isolation","text":"One repo's failure never stops the sweep"},{"id":"skip-reason","text":"Every skip says why"}],"checks":[]}},"eng.lint":{"name":"Lint, format and versions","area":"eng","s":{"review-1":{"q":68,"v":33,"why":"Polish craft 7.0, fit 6.5, weight 3. ruff check passes with E, F, I, UP, B, SIM (pyproject.toml:10-11). ruff format would change 13 of 34 files. ruff targets py39 (pyproject.toml:7), CI runs 3.12, README says 3.11+. No type checker. Clean lint, but the version story is three different numbers.","next":"After PR #6 (it touches fix_proposer.py): format-clean and one-version.","conf":"high","ev":["pyproject.toml:7","pyproject.toml:11","README.md:86"],"judge":"Polish rater, round 0","model":"Claude","src":".github/polish/POLISH_2026-12-12_picket.md","eid":"r0009","t":"2026-12-12T04:05Z","v1a":{"lint-clean":true,"format-clean":false,"one-version":false},"at":"review-1"}},"planned":"One Python floor everywhere, format-clean, lint-clean.","rubric":{"v1":[{"id":"lint-clean","text":"ruff check passes"},{"id":"format-clean","text":"ruff format --check passes"},{"id":"one-version","text":"One Python floor in pyproject, CI and README"}],"checks":[]}},"eng.cli":{"name":"CLI ergonomics","area":"eng","s":{"review-1":{"q":68,"v":0,"why":"Polish craft 6.5, fit 7.0, weight 2. argparse throughout, but several flags do nothing: --json and --dry-run in picket/review.py:240-241, --dry-run in picket/delta.py:80 and picket/prefilter.py:229. Most flags have no help text (picket/apply.py:322-336). Works for the wrapper scripts; a user reading --help learns little.","next":"Add help-text; document or drop no-noop flags.","conf":"high","ev":["picket/review.py:240","picket/apply.py:322"],"judge":"Polish rater, round 0","model":"Claude","src":".github/polish/POLISH_2026-12-12_picket.md","eid":"r0010","t":"2026-12-12T04:05Z","v1a":{"help-text":false,"no-noop":false},"at":"review-1"}},"planned":"Every flag does something and has help text.","rubric":{"v1":[{"id":"help-text","text":"Every flag has help text"},{"id":"no-noop","text":"No flag is a no-op, or it says it is"}],"checks":[]}},"eng.shell":{"name":"Shell scripts","area":"eng","s":{"review-1":{"q":80,"v":50,"why":"Polish craft 8.0, fit 8.0, weight 2. All five use set -euo pipefail; bash 3.2 empty-array guard (bin/changed_repos.sh:68-73); bash -n passes on all five. No shellcheck in CI. Portable to the macOS default bash the project targets.","next":"After the dependabot workflow PRs: shellcheck-ci.","conf":"high","ev":["bin/changed_repos.sh:68","bin/run-once.sh:10"],"judge":"Polish rater, round 0","model":"Claude","src":".github/polish/POLISH_2026-12-12_picket.md","eid":"r0011","t":"2026-12-12T04:05Z","v1a":{"strict-mode":true,"shellcheck-ci":false},"at":"review-1"}},"planned":"Same, with shellcheck clean in CI.","rubric":{"v1":[{"id":"strict-mode","text":"Every script uses strict mode"},{"id":"shellcheck-ci","text":"shellcheck runs in CI"}],"checks":[]}},"test.unit":{"name":"Unit test suite","area":"test","s":{"review-1":{"q":75,"v":33,"why":"Polish craft 7.5, fit 7.5, weight 5. 96 tests pass in 0.42 s with no network (python3 -m pytest -q at c22f70f), using fake runners (tests/test_apply_and_escalate.py). picket/delta.py and bin/gh_app_token.py have no tests. Covers the decision logic well; the plumbing that feeds it is untested.","next":"Add delta-tested now; token-tested next.","conf":"high","ev":["tests/test_apply_and_escalate.py","picket/delta.py","bin/gh_app_token.py"],"judge":"Polish rater, round 0","model":"Claude","src":".github/polish/POLISH_2026-12-12_picket.md","eid":"r0027","t":"2026-12-12T04:05Z","v1a":{"suite-green":true,"delta-tested":false,"token-tested":false},"at":"review-1"}},"planned":"Every module tested, plumbing included, still offline and fast.","rubric":{"v1":[{"id":"suite-green","text":"The suite passes offline"},{"id":"delta-tested","text":"picket/delta.py has tests"},{"id":"token-tested","text":"bin/gh_app_token.py has tests"}],"checks":[]}},"test.safety-tests":{"name":"Safety invariants pinned by tests","area":"test","s":{"review-1":{"q":83,"v":50,"why":"Polish craft 8.0, fit 8.5, weight 4. Secrets never write (tests/test_tiers.py:30, tests/test_apply_and_escalate.py:85), an empty allowlist blocks live writes (tests/test_apply_and_escalate.py:46), forks and sensitive paths never merge (tests/test_automerge.py:47, tests/test_automerge.py:65), ordinary code is not flagged as a secret (tests/test_sec_scan_redaction.py:64). Nothing runs review and apply together. Pins the tiered-autonomy promise gate by gate.","next":"Add pipeline-test.","conf":"high","ev":["tests/test_tiers.py:30","tests/test_apply_and_escalate.py:46","tests/test_automerge.py:65"],"judge":"Polish rater, round 0","model":"Claude","src":".github/polish/POLISH_2026-12-12_picket.md","eid":"r0028","t":"2026-12-12T04:05Z","v1a":{"each-gate":true,"pipeline-test":false},"at":"review-1"}},"planned":"Each gate pinned, plus one pipeline test from diff to action.","rubric":{"v1":[{"id":"each-gate","text":"Each write gate has a test"},{"id":"pipeline-test","text":"A test runs a diff through review and apply"}],"checks":[]}},"test.ci-tests":{"name":"CI runs the checks","area":"test","s":{"review-1":{"q":73,"v":33,"why":"Polish craft 7.5, fit 7.0, weight 3. test.yml runs ruff and pytest on every PR (.github/workflows/test.yml:19-24), but lints only picket and tests, not bin (.github/workflows/test.yml:22), on one Python (3.12). Guards the code; not the scripts, and not the README's 3.11 floor.","next":"After the dependabot workflow PRs: lint-bin and matrix.","conf":"high","ev":[".github/workflows/test.yml:22"],"judge":"Polish rater, round 0","model":"Claude","src":".github/polish/POLISH_2026-12-12_picket.md","eid":"r0029","t":"2026-12-12T04:05Z","v1a":{"runs-on-pr":true,"lint-bin":false,"matrix":false},"at":"review-1"}},"planned":"Lint all Python, test on the floor version and the newest.","rubric":{"v1":[{"id":"runs-on-pr","text":"Tests and lint run on every PR"},{"id":"lint-bin","text":"bin/ is linted in CI"},{"id":"matrix","text":"Tests run on the floor Python version"}],"checks":[]}},"ops.first-run":{"name":"First run end to end","area":"ops","s":{"review-1":{"q":38,"v":0,"why":"Polish craft 4.0, fit 3.5, weight 5. A repo with no checkpoint is listed as new (picket/prefilter.py:78-79), then the delta step refuses it for having no last_sha (picket/delta.py:45-47) and expects a local clone under state/repos that no script creates (picket/delta.py:28-29). run-once prints '(skipped)' (bin/run-once.sh:28). Dry runs never write a checkpoint (picket/apply.py:311), so a fresh install scans no diffs. The auto-merge and orphan passes still run. The quickstart's dry run cannot show the diff scan working.","next":"Document it now (documented); seed-path and clone-path need an owner design call.","conf":"high","ev":["picket/delta.py:45","picket/delta.py:28","picket/prefilter.py:78","bin/run-once.sh:28"],"judge":"Polish rater, round 0","model":"Claude","src":".github/polish/POLISH_2026-12-12_picket.md","eid":"r0012","t":"2026-12-12T04:05Z","v1a":{"seed-path":false,"clone-path":false,"documented":false},"at":"review-1"}},"planned":"A fresh install seeds a baseline, clones what it needs, and the next run scans real diffs.","rubric":{"v1":[{"id":"seed-path","text":"A command seeds checkpoints for new repos"},{"id":"clone-path","text":"The scan creates or refreshes the local clone it reads"},{"id":"documented","text":"The gap is written down until it is fixed"}],"checks":[]}},"ops.schedule":{"name":"Scheduled operation","area":"ops","s":{"review-1":{"q":55,"v":50,"why":"Polish craft 6.0, fit 5.0, weight 3. The Action skips cleanly when no App is set (.github/workflows/picket.yml:39-43) and keeps state/ off the public runner (.github/workflows/picket.yml:49-53), so checkpoints never persist between scheduled runs and every run starts fresh (and meets the first-run gap). A launchd template is provided, shadow by default (infra/com.example.picket-audit.plist). The cloud schedule cannot do incremental scanning as built.","next":"Owner design call on state-persists (private cache or local schedule only).","conf":"high","ev":[".github/workflows/picket.yml:39",".github/workflows/picket.yml:49","infra/com.example.picket-audit.plist"],"judge":"Polish rater, round 0","model":"Claude","src":".github/polish/POLISH_2026-12-12_picket.md","eid":"r0013","t":"2026-12-12T04:05Z","v1a":{"clean-skip":true,"state-persists":false},"at":"review-1"}},"planned":"A scheduled run keeps its checkpoints somewhere private and scans only what changed.","rubric":{"v1":[{"id":"clean-skip","text":"Unconfigured runs skip cleanly"},{"id":"state-persists","text":"Checkpoints survive between scheduled runs"}],"checks":[]}},"ops.config":{"name":"Configuration","area":"ops","s":{"review-1":{"q":75,"v":50,"why":"Polish craft 7.5, fit 7.5, weight 3. config.example.env explains every key; secrets are gitignored (.gitignore:1-5). PICKET_NTFY_TOPIC and PICKET_ESCALATE_CMD are read by picket/orphan_alerts.py:131-132 and picket/audit_sprint.py:216-217 but not by picket.apply (picket/apply.py:333-334), so tier-3 pings from the main scan ignore the env file that promises them (config.example.env:14-16). One env file is the right shape; one pass does not honour it.","next":"Fix env-consistent in picket/apply.py with a test.","conf":"high","ev":["config.example.env:14","picket/apply.py:333","picket/orphan_alerts.py:131",".gitignore:1"],"judge":"Polish rater, round 0","model":"Claude","src":".github/polish/POLISH_2026-12-12_picket.md","eid":"r0014","t":"2026-12-12T04:05Z","v1a":{"example-complete":true,"env-consistent":false},"at":"review-1"}},"planned":"Every pass reads the same env keys; the example lists all of them.","rubric":{"v1":[{"id":"example-complete","text":"The example env file explains each key"},{"id":"env-consistent","text":"Every pass reads PICKET_NTFY_TOPIC and PICKET_ESCALATE_CMD"}],"checks":[]}},"ops.notify":{"name":"Notifications","area":"ops","s":{"review-1":{"q":73,"v":50,"why":"Polish craft 7.0, fit 7.5, weight 2. Dry runs record what would be sent and send nothing (picket/apply.py:63-87); five tests (tests/test_apply_and_escalate.py:183-240). A security item is held for the owner. Delivers the 'nudge only when needed' promise.","next":"Owner decides on owner-item.","conf":"medium","ev":["picket/apply.py:63","tests/test_apply_and_escalate.py:197"],"judge":"Polish rater, round 0","model":"Claude","src":".github/polish/POLISH_2026-12-12_picket.md","eid":"r0015","t":"2026-12-12T04:05Z","v1a":{"dry-silent":true,"owner-item":false},"at":"review-1"}},"planned":"Same behaviour, held item resolved.","rubric":{"v1":[{"id":"dry-silent","text":"Dry runs send nothing"},{"id":"owner-item","text":"The held security item is resolved"}],"checks":[]}},"ops.cost":{"name":"Cost at rest","area":"ops","s":{"review-1":{"q":83,"v":50,"why":"Polish craft 8.0, fit 8.5, weight 3. The change check uses repo metadata and alert cursors only (picket/prefilter.py:67-98); the review step uses no model (picket/review.py:20-37); the audit sprint is gated per repo per dimension (picket/audit_ledger.py:1-11). No measured numbers for API calls or tokens per run. Matches 'costs nothing at rest' by design; not yet shown with numbers.","next":"Measure on a real install (measured).","conf":"high","ev":["picket/prefilter.py:67","picket/review.py:20","picket/audit_ledger.py:1"],"judge":"Polish rater, round 0","model":"Claude","src":".github/polish/POLISH_2026-12-12_picket.md","eid":"r0016","t":"2026-12-12T04:05Z","v1a":{"no-model-at-rest":true,"measured":false},"at":"review-1"}},"planned":"Same design, plus a measured calls-per-run figure.","rubric":{"v1":[{"id":"no-model-at-rest","text":"No model call when nothing changed"},{"id":"measured","text":"A measured API-call and token figure is published"}],"checks":[]}},"showcase.story":{"name":"Story for a cold reviewer","area":"showcase","s":{"review-1":{"q":55,"v":0,"why":"Polish craft 6.0, fit 5.0, weight 5. The README sells the product (README.md:1-28) but the design choices a lab reviewer cares about (per-dimension ledger, tier policy, model self-check, shadow mode) are only in docstrings (picket/audit_ledger.py:1-11, picket/fix_proposer.py:1-19). The strongest AI-engineering material is invisible from the front page.","next":"design-doc and example now; readme-links after PR #6.","conf":"medium","ev":["README.md:1","picket/fix_proposer.py:1","picket/audit_ledger.py:1"],"judge":"Polish rater, round 0","model":"Claude","src":".github/polish/POLISH_2026-12-12_picket.md","eid":"r0023","t":"2026-12-12T04:05Z","v1a":{"design-doc":false,"example":false,"readme-links":false},"at":"review-1"}},"planned":"README to architecture to worked example in three clicks, each true at HEAD.","rubric":{"v1":[{"id":"design-doc","text":"The design is written up in one place"},{"id":"example","text":"A worked example shows tiering on real output"},{"id":"readme-links","text":"The README links both"}],"checks":[]}},"showcase.evidence":{"name":"Evidence it works","area":"showcase","s":{"review-1":{"q":30,"v":0,"why":"Polish craft 3.0, fit 3.0, weight 4. No sample output, digest or run record anywhere in the tree (only code, tests, docs/index.html and config). The only proof is the test suite. Nothing shows a finding moving through the tiers.","next":"Add example-run, regenerable and tested.","conf":"high","ev":["README.md:88","tests/test_review_delta.py"],"judge":"Polish rater, round 0","model":"Claude","src":".github/polish/POLISH_2026-12-12_picket.md","eid":"r0024","t":"2026-12-12T04:05Z","v1a":{"example-run":false,"regenerable":false,"tested":false},"at":"review-1"}},"planned":"A checked-in example run from diff to action, regenerated and verified by a test.","rubric":{"v1":[{"id":"example-run","text":"A synthetic delta and the real review and apply output are checked in"},{"id":"regenerable","text":"The example says how to regenerate it"},{"id":"tested","text":"A test fails if the example goes stale"}],"checks":[]}},"showcase.license":{"name":"License and attribution","area":"showcase","s":{"review-1":{"q":90,"v":100,"why":"Polish craft 9.0, fit 9.0, weight 2. MIT LICENSE with year and holder (LICENSE:1-3); README states it (README.md:95-97). A template people copy needs a clear license, and has one.","next":"Hold the row where it is.","conf":"high","ev":["LICENSE","README.md:95"],"judge":"Polish rater, round 0","model":"Claude","src":".github/polish/POLISH_2026-12-12_picket.md","eid":"r0025","t":"2026-12-12T04:05Z","v1a":{"license-present":true},"at":"review-1"}},"planned":"As is.","rubric":{"v1":[{"id":"license-present","text":"A license file the README names"}],"checks":[]}},"showcase.hygiene":{"name":"Repo hygiene","area":"showcase","s":{"review-1":{"q":68,"v":50,"why":"Polish craft 7.0, fit 6.5, weight 3. .gitignore covers state, secrets and caches (.gitignore:1-17); the launchd plist uses com.example. Comments carry a private instance's history: picket/sec_scan.py:17 and :20 name another project and a dated review, picket/prefilter.py:212 counts 'the other 44' repos, picket/fix_proposer.py:3, :15 and :232 do the same. A stranger meets references they cannot follow.","next":"Fix self-contained in sec_scan.py and prefilter.py now; fix_proposer.py after PR #6.","conf":"high","ev":["picket/sec_scan.py:17","picket/prefilter.py:212","picket/fix_proposer.py:15",".gitignore"],"judge":"Polish rater, round 0","model":"Claude","src":".github/polish/POLISH_2026-12-12_picket.md","eid":"r0026","t":"2026-12-12T04:05Z","v1a":{"no-stray":true,"self-contained":false},"at":"review-1"}},"planned":"No stray files; every comment stands on its own.","rubric":{"v1":[{"id":"no-stray","text":"No stray or generated files tracked"},{"id":"self-contained","text":"No comment depends on private history"}],"checks":[]}}},"items":{},"loose":[],"kevin":{"weights":{"pillars":{},"cats":{}},"scores":{}},"questions":[],"reviews":[]}</script>
+<script>
+(function () {
+'use strict';
+// Source: whomp-pinball tools/dossier/ladder.mjs @ 471eca8c; changed: buildNext added (rubric v2, what to build next).
+// The ladder: Game, Areas, Items, Categories, Evidence. One rule at every level:
+//   a Score is a whole number, the weighted mean of the numbers printed directly under it.
+// So a reader who averages the printed rows gets the printed Score. A level rounds first and the
+// level above averages the rounded numbers, never hidden decimals.
+//
+// This file is embedded in the page as text (build.mjs strips `export`), so it uses nothing
+// outside itself: no import, no DOM, no clock.
+//
+// M is the page model (model.mjs). A history point is M.points[i]: a review snapshot, an item
+// file's snapshot, or a dated rescore of one. A point names the review snapshot whose lines are in
+// force (`snap`, carried forward), the item files that have landed (`files`), the rules that are on
+// (`rules`) and the area weights of the day (`aw`). W is Kevin's weights ({ pillars, cats }) and OV
+// his own scores by row id; both count at the newest point only, so no earlier point ever moves.
+
+function has(x) { return typeof x === 'number' && isFinite(x); }
+
+/** A number as the page prints it: a whole number, or one decimal where a row holds one. */
+function fmt(x) { return !has(x) ? '' : Math.round(x * 10) % 10 === 0 ? String(Math.round(x)) : (Math.round(x * 10) / 10).toFixed(1); }
+
+/** The weighted mean of the scored rows, rounded to a whole number. Rows with no number or no weight are left out. */
+function wmean(rows, key) {
+  var s = 0, w = 0;
+  for (var i = 0; i < rows.length; i++) { var x = rows[i][key], k = rows[i].w; if (!has(x) || !(k > 0)) continue; s += x * k; w += k; }
+  return w ? Math.round(s / w) : null;
+}
+
+/** The id a row's weight is kept under: a kind from an item file keeps its own, so its rows never
+ *  share a weight with an area's rows of the same name. */
+function weightId(kind, areaId, catId) { return (kind.wkey || areaId) + '.' + catId; }
+
+/** The weight of a category of a kind in its area: Kevin's, else the conductor's, else the kind's own, else 1. */
+function catWeight(M, W, areaId, kind, cat) {
+  var id = weightId(kind, areaId, cat.id);
+  if (W && W.cats && has(W.cats[id])) return W.cats[id];
+  if (has(M.w.cats[id])) return M.w.cats[id];
+  return has(cat.w) ? cat.w : 1;
+}
+
+/** A row's id: "<prefix>.<item>.<category>", or "<item>.<category>" for an item whose id carries its kind. */
+function rowId(kind, itemId, catId) { return (kind.prefix ? kind.prefix + '.' : '') + itemId + '.' + catId; }
+
+/** The snapshot an item's lines are read from at a point: the review's, or its own file's once that file has landed. null before. */
+function snapOf(M, it, p) { return it.file ? (p.files && p.files[it.file] ? M.files[it.file].snap : null) : p.snap; }
+
+/** The index of the newest history point. */
+function nowIndex(M) { return M.points.length - 1; }
+
+/** The point a change is measured from: the newest point of an earlier day. Snapshots of one day are
+ *  one batch, so a change is never measured between two files that landed together; a rescore is
+ *  measured from where its own snapshot is. -1 when there is none. */
+function prevIndex(M, i) {
+  var p = M.points[i];
+  if (p.kind === 'rescore' && has(p.base) && p.base !== i) return prevIndex(M, p.base);
+  for (var j = i - 1; j >= 0; j--) if (M.points[j].date < p.date) return j;
+  return -1;
+}
+
+/** SHIPS, CLOSE, OPEN or NOT BUILT, by the scale in the data. `judged` false means nothing has scored it yet. */
+function statusOf(M, q, judged) {
+  if (!has(q)) return judged === false ? 'NOT SCORED' : 'NOT BUILT';
+  return q >= M.ship ? 'SHIPS' : q >= M.close ? 'CLOSE' : 'OPEN';
+}
+
+/** Every score at one history point. Returns { q, v, areas: [...], area: {id}, items: {id}, rows: {rid} }. */
+function ladder(M, at, W, OV) {
+  var p = M.points[at], last = at === M.points.length - 1;
+  W = last && W ? W : {}; OV = last && OV ? OV : {};
+  var rows = {}, items = {}, area = {}, busy = {};
+  function own(rid) { var o = OV[rid]; return o && has(o.quality) ? o.quality : null; }
+
+  /** One item's rows and Score. An item is worked out once; a row that reads another item's Score asks for it here. */
+  function item(id) {
+    if (items[id] !== undefined) return items[id];
+    var it = M.items[id], kind = it && M.kinds[it.kind], sid = it && kind ? snapOf(M, it, p) : null;
+    var s = sid ? it.s[sid] : null;
+    if (!it || !kind || (!s && !(it.file && sid)) || busy[id]) return (items[id] = null);
+    busy[id] = true;
+    var cats = kind.cats.map(function (c) {
+      var rid = rowId(kind, id, c.id), line = s && s.cells[c.id] || null;
+      var jq = line && has(line.q) ? line.q : null, q = jq, src = !line ? 'none' : line.by === 'kevin' ? 'kevin' : 'judge', nopass = false, ref = '';
+      var wait = false, ownWay = false;
+      if (c.pass && p.rules[c.rule || 'art']) {
+        var pass = it.pass && it.pass[c.id] && it.pass[c.id][p.pk || p.snap];
+        if (pass && has(pass.q)) { q = pass.q; src = 'pass'; } else nopass = true;
+        /* An item scored its own way reads its own pass, once the rescore that says so is on. */
+        var o = it.own && it.own[c.id], op = o && p.rules[o.rule] ? o.s[p.snap] : null;
+        if (op && has(op.q)) { q = op.q; src = 'pass'; nopass = false; ownWay = true; }
+        /* With no pass at all the row waits: it leaves the mean until a pass runs, once that rule is on. */
+        if (nopass && c.waits && p.rules[c.waits]) { q = null; wait = true; }
+      }
+      if (c.from) {
+        var other = item(c.from.replace('{id}', id));
+        if (other && has(other.q)) { q = other.q; src = 'item'; ref = other.id; }
+      }
+      var mine = own(rid);
+      if (mine !== null) { q = mine; src = 'mine'; }
+      var row = { rid: rid, id: c.id, name: c.name, q: q, v: line && has(line.v) ? line.v : null, w: catWeight(M, W, it.area, kind, c), src: src, jq: jq, nopass: nopass, item: id };
+      if (ref) row.ref = ref;
+      if (wait && mine === null) row.wait = true;
+      if (ownWay) row.own = true;
+      if (line && line.na) row.na = true;
+      if (it.file) row.file = true;
+      rows[rid] = row;
+      return row;
+    });
+    busy[id] = false;
+    var q = wmean(cats, 'q'), built = it.built !== false;
+    var status = !built ? 'NOT BUILT' : statusOf(M, q, true);
+    if (it.file && built && has(q)) {
+      /* The plan's rule: a real defect or a row at 40 or under bars SHIPS, and only SHIPS. */
+      var fail = cats.some(function (c) { return has(c.q) && c.q <= 40; });
+      if (status === 'SHIPS' && (it.defect || fail)) status = 'CLOSE';
+    } else if (it.file && built) status = 'NOT SCORED';
+    return (items[id] = { id: id, kind: it.kind, area: it.area, cats: cats, q: q, v: wmean(cats, 'v'), w: has(it.weight) ? it.weight : 1, built: built, status: status, scored: cats.filter(function (c) { return has(c.q); }).length });
+  }
+
+  var areas = M.areas.map(function (a) {
+    var kids = [], gone = {};
+    (a.groups || []).forEach(function (g) {
+      var kind = M.kinds[g.kind];
+      if (g.file && !(p.files && p.files[g.file])) return;
+      var list = [], total = 0, built = 0;
+      kind.cats.forEach(function (c) { total += catWeight(M, W, a.id, kind, c); });
+      g.items.forEach(function (id) { var x = item(id); if (x) { list.push(x); if (x.built) built++; } });
+      var gid = a.id + ':' + g.kind;
+      var gw = W.cats && has(W.cats[gid]) ? W.cats[gid] : has(g.w) ? g.w : has(kind.weight) ? kind.weight : total;
+      var q = wmean(list, 'q');
+      var kid = { type: 'group', id: gid, kind: g.kind, n: list.filter(function (x) { return has(x.q); }).length, of: g.items.length, built: built, q: q, v: g.file ? (g.items.length ? Math.round(100 * built / g.items.length) : null) : wmean(list, 'v'), w: gw };
+      if (g.file) kid.file = g.file;
+      if (has(q)) (g.sup || []).forEach(function (rid) { gone[rid] = gid; });
+      kids.push(kid);
+    });
+    return { a: a, kids: kids, gone: gone };
+  });
+  /* A summary row a kind's items have replaced leaves the mean, wherever it sits. */
+  var gone = {};
+  areas.forEach(function (x) { Object.keys(x.gone).forEach(function (rid) { gone[rid] = x.gone[rid]; }); });
+  areas = areas.map(function (x) {
+    var a = x.a, kids = x.kids, replaced = [];
+    a.rows.forEach(function (rid) {
+      var r = M.rows[rid], line = r.s[p.snap] || null;
+      var jq = line && has(line.q) ? line.q : null, mine = own(rid);
+      var w = W.cats && has(W.cats[rid]) ? W.cats[rid] : has(M.w.cats[rid]) ? M.w.cats[rid] : 1;
+      var row = { type: 'row', rid: rid, id: rid, name: r.name, q: mine !== null ? mine : jq, v: line && has(line.v) ? line.v : null, w: w, src: mine !== null ? 'mine' : line ? 'judge' : 'none', jq: jq, judged: !!line };
+      rows[rid] = row;
+      if (gone[rid]) { row.sup = gone[rid]; replaced.push(row); } else kids.push(row);
+    });
+    var aw = p.aw && has(p.aw[a.id]) ? p.aw[a.id] : M.w.areas[a.id];
+    var w = W.pillars && has(W.pillars[a.id]) ? W.pillars[a.id] : has(aw) ? aw : 0;
+    var out = { id: a.id, name: a.name, kids: kids, replaced: replaced, q: wmean(kids, 'q'), v: wmean(kids, 'v'), w: w, live: kids.length > 0 };
+    area[a.id] = out;
+    return out;
+  });
+  M.loose.forEach(function (id) { if (items[id] === undefined) items[id] = null; });
+  Object.keys(items).forEach(function (id) { if (!items[id]) delete items[id]; });
+  return { at: at, q: wmean(areas, 'q'), v: wmean(areas, 'v'), areas: areas, area: area, items: items, rows: rows };
+}
+
+/** Everything that can be found: every item and every single-line row that still counts, with its
+ *  Score now and at the point before. [{ id, type: 'item' | 'row', name, area, q, v, pq, d, status }] */
+function entries(M, R, RP) {
+  var out = [];
+  function push(type, id, name, areaId, now, was, status, extra) {
+    var q = now ? now.q : null, pq = was ? was.q : null;
+    out.push({ id: id, type: type, name: name, area: areaId, q: q, v: now ? now.v : null, pq: pq, d: has(q) && has(pq) ? q - pq : null, isNew: has(q) && !was && !!RP, status: status, extra: extra || '' });
+  }
+  R.areas.forEach(function (ar) {
+    var a = M.areas.filter(function (x) { return x.id === ar.id; })[0];
+    ar.kids.forEach(function (k) {
+      if (k.type !== 'group') return;
+      a.groups.filter(function (g) { return a.id + ':' + g.kind === k.id; })[0].items.forEach(function (id) {
+        var it = M.items[id], x = R.items[id];
+        push('item', id, it.name, a.id, x, RP ? RP.items[id] : null, x ? x.status : 'NOT SCORED', it.region || M.kinds[it.kind].name);
+      });
+    });
+    ar.kids.forEach(function (k) {
+      if (k.type !== 'row') return;
+      var was = RP && RP.rows[k.rid] && RP.rows[k.rid].judged ? RP.rows[k.rid] : null;
+      push('row', k.rid, k.name, a.id, k, was, statusOf(M, k.q, k.judged), '');
+    });
+  });
+  M.loose.forEach(function (id) { push('item', id, M.items[id].name, M.items[id].area || '', null, null, 'NOT SCORED', M.items[id].region || ''); });
+  return out;
+}
+
+/** The n lowest entries by Score, lowest first; a tie goes by name. */
+function lowest(list, n) {
+  return list.filter(function (e) { return has(e.q); }).sort(function (a, b) { return a.q - b.q || (a.name < b.name ? -1 : 1); }).slice(0, n);
+}
+
+/** The n entries that moved most since the point before, biggest first; a tie goes by name. */
+function movers(list, n) {
+  return list.filter(function (e) { return has(e.d) && e.d !== 0; }).sort(function (a, b) { return Math.abs(b.d) - Math.abs(a.d) || (a.name < b.name ? -1 : 1); }).slice(0, n);
+}
+
+/** What an item file's snapshot replaced, read off the point before it and the point itself:
+ *  [{ area, areaName, was, now, group, groupQ, rows: [{ name, q }] }], and how many rows now read another item. */
+function swapsAt(M, RA, RB) {
+  var out = [], linked = 0;
+  RB.areas.forEach(function (ar) {
+    var by = {};
+    ar.replaced.forEach(function (r) { var before = RA.rows[r.rid]; if (before && !before.sup) (by[r.sup] = by[r.sup] || []).push({ name: r.name, q: before.q }); });
+    Object.keys(by).forEach(function (gid) {
+      var owner = null, g = null;
+      RB.areas.forEach(function (x) { x.kids.forEach(function (k) { if (k.id === gid) { owner = x; g = k; } }); });
+      out.push({ area: ar.id, areaName: ar.name, was: RA.area[ar.id].q, now: ar.q, group: gid, kind: g.kind, of: g.of, groupQ: g.q, groupArea: owner.name, rows: by[gid] });
+    });
+  });
+  Object.keys(RB.rows).forEach(function (rid) { var a = RA.rows[rid], b = RB.rows[rid]; if (b.src === 'item' && (!a || a.src !== 'item')) linked++; });
+  return { swaps: out, linked: linked };
+}
+
+/** What to build next, from the newest point R: every area row with a line at its snapshot, ranked by
+ *  pull = area weight x row weight x ((ship anchor - Score, floor 0) + (vision mark - Vision, floor 0)).
+ *  A row with no number (nothing built) counts as 0 for both; a scored row with no Vision adds nothing
+ *  for Vision. The vision mark is M.vmark (review.scale.vision, else 80). Ties go by row id. A target
+ *  never changes a number: this only orders what is already scored.
+ *  Returns the top n: [{ rid, name, area, areaName, q, v, pull, unmet: [{ id, text }], failed: [{ id, text, how }], rubric, judged, next }]. */
+function buildNext(M, R, n) {
+  var p = M.points[R.at], snap = p ? p.snap : null, mark = has(M.vmark) ? M.vmark : 80, out = [];
+  R.areas.forEach(function (ar) {
+    ar.kids.forEach(function (k) {
+      if (k.type !== 'row') return;
+      var meta = M.rows[k.rid], line = meta && meta.s[snap];
+      if (!line) return;
+      var q = has(k.q) ? k.q : 0, v = has(k.v) ? k.v : has(k.q) ? null : 0;
+      var gap = Math.max(0, M.ship - q) + (v === null ? 0 : Math.max(0, mark - v));
+      var pull = ar.w * k.w * gap;
+      if (!(pull > 0)) return;
+      var rb = meta.rubric || null, judged = !!(rb && line.v1a);
+      var unmet = rb && judged ? rb.v1.filter(function (x) { return line.v1a[x.id] === false; }) : [];
+      var failed = rb && line.ck ? rb.checks.filter(function (x) { return line.ck[x.id] === 'fail'; }) : [];
+      out.push({ rid: k.rid, name: k.name, area: ar.id, areaName: ar.name, q: k.q, v: k.v, pull: Math.round(pull), unmet: unmet, failed: failed, rubric: !!rb, judged: judged, next: line.next || '' });
+    });
+  });
+  out.sort(function (a, b) { return b.pull - a.pull || (a.rid < b.rid ? -1 : a.rid > b.rid ? 1 : 0); });
+  return has(n) ? out.slice(0, n) : out;
+}
+
+// Source: whomp-pinball tools/dossier/view.mjs @ 471eca8c; changed: the bot number labels come from the data (review.balance), not a Pinball table; rubric v2 (Build next, a row's undone items).
+// The dossier page as text: every screen is a pure function of the model, the scores and the state.
+// The build calls these to draw the first screen; the page embeds this file as text (build.mjs
+// strips the import and `export`) and calls the same functions on every tap. No DOM, no clock.
+//
+// One rule holds the page together: the only number at headline size is a Score (class "hl"), and
+// a Score is the weighted mean of the rows printed directly under it. tests/dossier/ reads the
+// markup these functions write (data-card, data-score, data-row, data-q, data-w) and checks it.
+
+function esc(s) { return String(s === null || s === undefined ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+function slug(id) { return String(id).replace(/[^A-Za-z0-9-]/g, '-'); }
+function shortDate(d) { return String(d || '').slice(5, 10); }
+function safeUrl(u) { return /^https?:\/\//.test(u || '') ? u : ''; }
+function plural(n, one, many) { return n + ' ' + (n === 1 ? one : many || one + 's'); }
+
+// ── state and its place in the address ──────────────────────────────────────
+// The address keeps a plain name: letters, digits and dashes. Parts are joined by two dashes.
+//   game | area--boards | all--a-boards--s-open--o-low--q-moon | you | history
+// then, on any of them: c-<card> r-<row> e (evidence) f-<fold> x-<from>-<to> (history points).
+var SORTS = ['low', 'chg', 'name'];
+var STATUS_SLUG = { ships: 'SHIPS', close: 'CLOSE', open: 'OPEN', notbuilt: 'NOT BUILT', notscored: 'NOT SCORED' };
+
+function blankState() { return { view: 'game', area: '', fa: '', fs: '', sort: 'low', q: '', card: '', row: '', ev: false, fold: '', a: -1, b: -1 }; }
+
+function hashOf(S) {
+  var t = [S.view === 'area' ? 'area--' + slug(S.area) : S.view];
+  if (S.fa) t.push('a-' + slug(S.fa));
+  if (S.fs) t.push('s-' + S.fs);
+  if (S.sort && S.sort !== 'low') t.push('o-' + S.sort);
+  var q = String(S.q || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+  if (q) t.push('q-' + q);
+  if (S.card) t.push('c-' + slug(S.card));
+  if (S.row) t.push('r-' + slug(S.row));
+  if (S.ev) t.push('e');
+  if (S.fold) t.push('f-' + slug(S.fold));
+  if (S.a >= 0 && S.b >= 0) t.push('x-' + S.a + '-' + S.b);
+  var out = t.join('--');
+  return out === 'game' ? '' : out;
+}
+
+/** Read a state back from an address. `ids` maps a slug to its real id (cards, rows, areas, folds). */
+function parseHash(hash, ids) {
+  var S = blankState();
+  var t = String(hash || '').replace(/^#/, '').split('--').filter(Boolean);
+  if (!t.length) return S;
+  var real = function (s) { return ids && ids[s] ? ids[s] : s; };
+  var v = t.shift();
+  if (v === 'area') { S.view = 'area'; S.area = real(t.shift() || ''); }
+  else if (v === 'all' || v === 'you' || v === 'history' || v === 'game') S.view = v;
+  else t.unshift(v);
+  t.forEach(function (x) {
+    if (x === 'e') S.ev = true;
+    else if (x.indexOf('a-') === 0) S.fa = real(x.slice(2));
+    else if (x.indexOf('s-') === 0 && STATUS_SLUG[x.slice(2)]) S.fs = x.slice(2);
+    else if (x.indexOf('o-') === 0 && SORTS.indexOf(x.slice(2)) >= 0) S.sort = x.slice(2);
+    else if (x.indexOf('q-') === 0) S.q = x.slice(2).replace(/-/g, ' ');
+    else if (x.indexOf('c-') === 0) S.card = real(x.slice(2));
+    else if (x.indexOf('r-') === 0) S.row = real(x.slice(2));
+    else if (x.indexOf('f-') === 0) S.fold = real(x.slice(2));
+    else if (x.indexOf('x-') === 0) { var m = /^x-(\d+)-(\d+)$/.exec(x); if (m) { S.a = Number(m[1]); S.b = Number(m[2]); } }
+  });
+  return S;
+}
+
+/** Every slug the address may carry, and the id it stands for. */
+function slugIndex(M) {
+  var ids = {};
+  M.areas.forEach(function (a) { ids[slug(a.id)] = a.id; a.rows.forEach(function (r) { ids[slug(r)] = r; }); });
+  Object.keys(M.items).forEach(function (i) { ids[slug(i)] = i; });
+  M.points.forEach(function (p) { ids['src-' + slug(p.id)] = 'src:' + p.id; });
+  return ids;
+}
+
+/** The sign-off document with one item's note set or cleared. Every other pane, this pane's verdict
+ *  and markup, and the done flag stay as they are: the earlier page wrote them and they are his. */
+function withNote(doc, id, text, at) {
+  var body = doc ? JSON.parse(JSON.stringify(doc)) : { panes: {} };
+  body.panes = body.panes || {};
+  var pane = Object.assign({}, body.panes[id]);
+  if (text) pane.note = text; else delete pane.note;
+  if (Object.keys(pane).length) body.panes[id] = pane; else delete body.panes[id];
+  body.updatedAt = at; body.setBy = 'director';
+  return body;
+}
+
+// ── the working set ─────────────────────────────────────────────────────────
+/** Everything a screen needs: the model, the scores at every history point, and what is his.
+ *  `mine` is { W, OV, notes: { itemId: { note, verdict } } }; it counts at the newest point only. */
+function context(M, mine) {
+  mine = mine || { W: M.kevin.weights, OV: M.kevin.scores, notes: {} };
+  var P = M.points.map(function (_, i) { return ladder(M, i, mine.W, mine.OV); });
+  var now = nowIndex(M), prev = prevIndex(M, now);
+  var R = P[now], RP = prev >= 0 ? P[prev] : null;
+  return { M: M, P: P, now: now, prev: prev, R: R, RP: RP, E: entries(M, R, RP), mine: mine, since: prev >= 0 ? shortDate(M.points[prev].date) : '' };
+}
+
+// ── small parts ─────────────────────────────────────────────────────────────
+function chg(d, isNew) {
+  if (isNew) return '<span class="chg new">new</span>';
+  if (!has(d)) return '<span class="chg"></span>';
+  if (d === 0) return '<span class="chg flat" aria-label="no change">=</span>';
+  return '<span class="chg ' + (d > 0 ? 'up' : 'down') + '">' + (d > 0 ? '+' : '−') + fmt(Math.abs(d)) + '</span>';
+}
+function delta(a, b) { return has(a) && has(b) ? a - b : null; }
+function chip(status) { return '<span class="chip chip-' + status.toLowerCase().replace(/[^a-z]/g, '') + '">' + status + '</span>'; }
+function bar(q) { return '<span class="bar" aria-hidden="true"><i style="width:' + (has(q) ? Math.max(0, Math.min(100, q)) : 0) + '%"></i></span>'; }
+function num(q, src) { return '<span class="num' + (src === 'mine' || src === 'kevin' ? ' mine' : '') + '">' + (has(q) ? fmt(q) : '') + '</span>'; }
+function score(q, big) { return '<b class="hl' + (big ? ' hl-xl' : '') + '" data-score="' + (has(q) ? q : '') + '">' + (has(q) ? fmt(q) : '·') + '</b>'; }
+function list(xs) { return '<ul class="ul">' + xs.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>'; }
+/** What a row with no number says in place of one. */
+function noNumber(M, row) { return row.na ? 'N/A' : row.wait ? 'NOT SCORED' : row.file ? 'NO SCORE' : statusOf(M, row.q, row.judged); }
+function isHis(src) { return src === 'mine' || src === 'kevin'; }
+/** How a group of one kind's items is named on its row: "All 24 boards", or "Level-up card, 31 items". */
+function groupName(M, k) { var kind = M.kinds[k.kind]; return kind.plural ? 'All ' + k.of + ' ' + kind.plural : kind.name + ', ' + plural(k.of, 'item'); }
+
+/** A small history line: one dot a point, the newest marked. */
+function spark(vals) {
+  var pts = vals.filter(has);
+  if (pts.length < 2) return '';
+  var lo = Math.min.apply(null, pts) - 3, hi = Math.max.apply(null, pts) + 3, W = 44, H = 16;
+  var xy = pts.map(function (v, i) { return [3 + i * (W - 6) / (pts.length - 1), H - 3 - (v - lo) / (hi - lo) * (H - 6)]; });
+  var last = xy[xy.length - 1];
+  return '<svg class="spark" viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" role="img" aria-label="History: ' + pts.map(fmt).join(', ') + '"><polyline fill="none" points="' + xy.map(function (p) { return p[0].toFixed(1) + ',' + p[1].toFixed(1); }).join(' ') + '"/><circle cx="' + last[0].toFixed(1) + '" cy="' + last[1].toFixed(1) + '" r="2.5"/></svg>';
+}
+
+/** The history points a line draws: snapshots of one day read as one step, and so do a day's rescores. */
+function steps(M) {
+  var pts = M.points, out = [];
+  pts.forEach(function (p, i) { var next = pts[i + 1]; if (!(next && next.date === p.date && (next.kind === 'snapshot' || p.kind === 'rescore'))) out.push(i); });
+  return out;
+}
+
+/** The history of one thing in words: "11-06 80 · 11-10 75 · rescored 11-11 75". */
+function historyLine(C, pick) {
+  var bits = [];
+  var pts = C.M.points, vals = [];
+  steps(C.M).forEach(function (i) {
+    var p = pts[i], q = pick(C.P[i]);
+    if (has(q)) { vals.push(q); bits.push((p.kind === 'rescore' ? 'rescored ' : '') + shortDate(p.date) + ' <b>' + fmt(q) + '</b>'); }
+  });
+  return bits.length ? '<p class="hist">' + spark(vals) + '<span>' + bits.join(' · ') + '</span></p>' : '';
+}
+
+/** How a card says its Score is made: the weights in one short line, or a pointer to the row weights. */
+function weightsLine(rows, noun) {
+  var live = rows.filter(function (r) { return has(r.q) && r.w > 0; });
+  var out = rows.length - live.length;
+  var tail = out ? ' ' + live.length + ' of ' + rows.length + ' rows are scored.' : '';
+  if (!live.length) return { text: 'Nothing here is scored yet.', tags: false };
+  var same = live.every(function (r) { return r.w === live[0].w; });
+  if (live.length === 1) return { text: 'One row counts, so the Score is that row.' + tail, tags: false, plain: true };
+  if (same) return { text: 'The plain mean of the ' + live.length + ' ' + (noun || 'rows') + '.' + tail, tags: false, plain: true };
+  var line = 'weighted: ' + live.map(function (r) { return r.name + ' ' + fmt(r.w); }).join(', ');
+  if (line.length <= 78) return { text: line + (tail ? '.' + tail : ''), tags: false };
+  return { text: 'Weighted by the × numbers.' + tail, tags: true };
+}
+
+// ── a row and what is behind it ─────────────────────────────────────────────
+function trailHtml(C, lines) {
+  var out = lines.filter(function (x) { return x.l; }).reverse().map(function (x) {
+    return '<li><b>' + esc(shortDate(x.p.date)) + '</b> ' + (has(x.l.q) ? fmt(x.l.q) : 'not scored') + (has(x.l.v) ? ', Vision ' + fmt(x.l.v) + '%' : '') + '. ' + esc(x.l.judge) + (x.l.model ? ', ' + esc(x.l.model) : '') + '. <small>' + esc(x.l.src) + ' <code>' + esc(x.l.eid) + '</code></small></li>';
+  });
+  return out.length ? '<h4>Trail</h4><ol class="ul trail">' + out.join('') + '</ol>' : '';
+}
+
+function ownForm(C, rid, row, line) {
+  var o = C.mine.OV[rid] || {};
+  return '<h4>Your score</h4><form class="own" data-ov="' + esc(rid) + '"><input type="number" id="ov-q-' + slug(rid) + '" name="q" min="0" max="100" step="1" inputmode="numeric" placeholder="' + (has(row.jq) ? fmt(row.jq) : '') + '" value="' + (has(o.quality) ? o.quality : '') + '" aria-label="Your score, 0 to 100"><input type="text" id="ov-n-' + slug(rid) + '" name="note" maxlength="240" placeholder="Why, in a few words" value="' + esc(o.note || '') + '" aria-label="Your note"><button type="submit" class="btn">Save</button>' + (has(o.quality) || o.note ? '<button type="button" class="btn ghost" data-ov-clear="' + esc(rid) + '">Clear</button>' : '') + '</form>'
+    + (row.src === 'mine' ? '<p class="cap">Yours counts in the mean. The judges said ' + (has(line && line.q) ? fmt(line.q) : 'nothing') + '.</p>' : '');
+}
+
+/** The evidence: the second tap. Everything known about one row. */
+function evidenceHtml(C, o) {
+  var M = C.M, now = M.points[C.now], l = o.line, parts = [];
+  if (l && l.why) parts.push('<p class="full">' + esc(l.why) + '</p>');
+  if (l && l.next) parts.push('<h4>Next change</h4><p>' + esc(l.next) + '</p>');
+  if (o.pass) {
+    var p = o.pass;
+    var NUM = { 5: 'Five', 6: 'Six', 7: 'Seven', 8: 'Eight' };
+    parts.push('<h4>The art pass</h4><p>' + (p.judges.length === 1 ? 'One blind judge: ' + fmt(p.q) : 'Blind judges ' + p.judges.map(fmt).join(' and ') + ', mean ' + fmt(p.q)) + '. ' + (p.lines ? (NUM[p.lines[0].length] || p.lines[0].length) + ' lines: ' + p.lines.map(function (x) { return x.join(' '); }).join(' | ') + '. ' : '') + '</p>' + (p.gaps && p.gaps.length ? '<p class="dimmer">Named gaps: ' + esc(p.gaps.join('; ')) + '</p>' : '') + (p.basis ? '<p class="dimmer">' + esc(p.basis) + '</p>' : '') + '<p class="dimmer"><small>' + esc(p.src) + ' <code>' + esc(p.eid) + '</code></small></p>');
+    if (o.even) parts.push('<p class="dimmer">The even pass, on all seven lines, read ' + fmt(o.even.q) + '. It is kept and no longer counts for this one.</p>');
+    if (has(o.row.jq)) parts.push('<p class="dimmer">The review judge' + (o.even ? '' : ', who saw that pass,') + ' read the art at ' + fmt(o.row.jq) + '. That reading is kept here and no longer counts.</p>');
+  }
+  if (o.row.wait && has(o.row.jq)) parts.push('<p class="dimmer">The review judge read the art at ' + fmt(o.row.jq) + '. That reading is kept here and does not count.</p>');
+  if (o.row.src === 'item' && has(o.row.jq)) parts.push('<p class="dimmer">The review judge read this row at ' + fmt(o.row.jq) + ' before the item was scored on its own. That reading is kept here and no longer counts.</p>');
+  if (o.row.src === 'kevin') parts.push('<p class="cap">This is your score, set in the item file.</p>');
+  if (o.prevLine) parts.push('<h4>Before, ' + esc(shortDate(M.points[C.prev].date)) + '</h4><p class="dimmer">' + (has(o.prevLine.q) ? fmt(o.prevLine.q) : 'Not scored') + (has(o.prevLine.v) ? ', Vision ' + fmt(o.prevLine.v) + '%' : '') + '. ' + esc(o.prevLine.why) + '</p>');
+  var r = o.meta || {};
+  if (r.planned) parts.push('<h4>Planned and built</h4><p>' + esc(r.planned) + '</p>' + (r.built ? '<p class="dimmer">' + esc(r.built) + '</p>' : ''));
+  if (r.changed) parts.push('<h4>Changed since ' + esc(C.since || 'before') + '</h4>' + list(r.changed));
+  if (r.notBuilt) parts.push('<h4>Not built or not verified</h4>' + list(r.notBuilt));
+  if (r.timeline) parts.push('<h4>Timeline</h4>' + (r.carried ? '<p class="carried">Evidence carried ' + esc(r.carried) + '</p>' : '') + '<ul class="ul time">' + r.timeline.map(function (e) { return '<li><b>' + esc(e.t) + '</b> ' + esc(e.what) + '</li>'; }).join('') + '</ul>');
+  else if (r.carried) parts.push('<p class="carried">Evidence carried ' + esc(r.carried) + '</p>');
+  if (r.rubric) parts.push(rubricHtml(r.rubric, l));
+  if (l && l.ev) parts.push('<h4>Evidence' + (l.conf ? ', confidence ' + esc(l.conf) : '') + '</h4>' + list(l.ev));
+  if (has(o.row.v)) parts.push('<h4>Vision</h4><p>' + fmt(o.row.v) + '% of the plan for this row exists and works.</p>');
+  if (l || o.prevLine) parts.push(ownForm(C, o.rid, o.row, l));
+  if (!o.out) parts.push('<h4>Weight</h4><p class="wt-edit"><label for="cw-' + slug(o.rid) + '">This row counts ×</label><input type="number" id="cw-' + slug(o.rid) + '" data-cw="' + esc(o.wid) + '" min="0" max="40" step="1" inputmode="numeric" value="' + fmt(o.row.w) + '"><span>in the Score above it.</span></p>');
+  parts.push(trailHtml(C, o.lines));
+  return '<div class="ev">' + parts.join('') + '</div>';
+}
+
+/** A row's undone rubric items at its line: [{ id, text, kind: 'v1' | 'check' }], unmet v1 first. */
+function undoneOf(rb, l) {
+  if (!rb || !l) return [];
+  var out = [];
+  if (l.v1a) rb.v1.forEach(function (x) { if (l.v1a[x.id] === false) out.push({ id: x.id, text: x.text, kind: 'v1' }); });
+  if (l.ck) rb.checks.forEach(function (x) { if (l.ck[x.id] === 'fail') out.push({ id: x.id, text: x.text, kind: 'check' }); });
+  return out;
+}
+function undoneHtml(list) {
+  var v1 = list.filter(function (x) { return x.kind === 'v1'; }), ck = list.filter(function (x) { return x.kind === 'check'; });
+  var item = function (x) { return '<li>' + esc(x.text) + ' <code>' + esc(x.id) + '</code></li>'; };
+  return (v1.length ? '<p class="how"><b>Not met for v1.</b></p><ul class="ul">' + v1.map(item).join('') + '</ul>' : '') + (ck.length ? '<p class="how"><b>Failed checks.</b></p><ul class="ul">' + ck.map(item).join('') + '</ul>' : '');
+}
+/** The whole rubric of a row, each item with its answer at the line. */
+function rubricHtml(rb, l) {
+  var ans = function (x, a) { return '<li>' + esc(a) + ': ' + esc(x.text) + ' <code>' + esc(x.id) + '</code></li>'; };
+  var met = l && l.v1a ? rb.v1.filter(function (x) { return l.v1a[x.id] === true; }).length : null;
+  return '<h4>The rubric' + (met !== null ? ', ' + met + ' of ' + rb.v1.length + ' v1 items met' : ', not judged against it yet') + '</h4><ul class="ul">'
+    + rb.v1.map(function (x) { return ans(x, !l || !l.v1a ? 'v1' : l.v1a[x.id] ? 'v1 met' : 'v1 not met'); }).join('')
+    + rb.checks.map(function (x) { return ans(x, 'check, ' + x.how + (l && l.ck && l.ck[x.id] ? ', ' + l.ck[x.id] : '')); }).join('') + '</ul>'
+    + (l && has(l.pj) ? '<p class="dimmer">A played judge read ' + fmt(l.pj) + ' from the running build; that number counts twice in the mean.</p>' : '');
+}
+
+/** The first tap on a row: the reason in two lines, then the way to the evidence. */
+function whyHtml(C, S, o) {
+  var l = o.line, bits = [];
+  if (l && l.why) bits.push('<p class="why2">' + esc(l.why) + '</p>');
+  else bits.push('<p class="why2 dimmer">' + (o.row.na ? 'This row does not apply here.' : o.prevLine ? 'Nothing is built to judge.' : 'No judge has scored this yet.') + '</p>');
+  if (o.row.wait) bits[0] = '<p class="why2 dimmer">Not scored yet: it waits for a blind art pass.</p>';
+  if (o.meta && o.meta.rubric) bits.push(undoneHtml(undoneOf(o.meta.rubric, l)));
+  if (o.row.src === 'item') bits.push('<p class="how"><b>From its own card.</b> This is the Score of <a href="#area--' + slug(C.M.items[o.row.ref].area) + '--c-' + slug(o.row.ref) + '">' + esc(C.M.items[o.row.ref].name) + '</a>, so the two never disagree.</p>');
+  if (o.cat && o.cat.full) bits.push('<p class="how"><b>Full marks.</b> ' + esc(o.cat.full) + '</p>');
+  if (o.cat && (o.cat.how || o.how)) bits.push('<p class="how"><b>How ' + esc(o.cat.name) + ' is scored.</b> ' + esc(o.how || o.cat.how) + (o.row.wait ? ' No blind pass has run on this one yet, so it has no Art row in its mean until one does.' : o.row.nopass ? ' No blind pass has run on this one yet, so the review judge’s reading stands.' : '') + '</p>');
+  bits.push('<button type="button" class="more" data-act="ev" aria-expanded="' + (S.ev ? 'true' : 'false') + '">' + (S.ev ? 'Hide evidence' : 'Evidence') + '</button>');
+  if (S.ev) bits.push(evidenceHtml(C, o));
+  return '<div class="why">' + bits.join('') + '</div>';
+}
+
+/** What is known about a row: its lines at every point, its pass, its facts. */
+function rowFacts(C, rid) {
+  var M = C.M, now = M.points[C.now], was = C.prev >= 0 ? M.points[C.prev] : null;
+  var row = C.R.rows[rid];
+  var uniq = function (ids) { var seen = {}; return ids.filter(function (x) { if (!x.s || seen[x.s]) return false; seen[x.s] = true; return true; }); };
+  if (row.item) {
+    var it = M.items[row.item], kind = M.kinds[it.kind], cat = kind.cats.filter(function (c) { return c.id === row.id; })[0];
+    var at = function (s) { return s && it.s[s] && it.s[s].cells[row.id] || null; };
+    var sn = snapOf(M, it, now), ps = was ? snapOf(M, it, was) : null;
+    var evenPass = (it.pass && it.pass[row.id] && it.pass[row.id][now.pk || now.snap]) || null, ownPass = it.own && it.own[row.id] && now.rules[it.own[row.id].rule] ? it.own[row.id].s[now.snap] || null : null;
+    return { rid: rid, row: row, cat: cat, wid: weightId(kind, it.area, row.id), line: at(sn), prevLine: at(ps), how: ownPass ? it.own[row.id].how || '' : '', even: ownPass ? evenPass : null, pass: row.src === 'pass' || (row.src === 'mine' && cat.pass) ? ownPass || evenPass : null, lines: uniq(M.points.map(function (p) { return { p: p, s: snapOf(M, it, p) }; })).map(function (x) { return { p: x.p, l: at(x.s) }; }) };
+  }
+  var r = M.rows[rid];
+  return { rid: rid, row: row, wid: rid, meta: r, out: !!row.sup, line: r.s[now.snap] || null, prevLine: was ? r.s[was.snap] || null : null, lines: uniq(M.points.map(function (p) { return { p: p, s: p.snap }; })).map(function (x) { return { p: x.p, l: r.s[x.s] || null }; }) };
+}
+
+/** One generous row: name, weight when it is not said elsewhere, bar, number, change. */
+function rowHtml(C, S, row, o) {
+  var prev = C.RP && C.RP.rows[row.rid];
+  var same = !prev || prev.src === row.src || row.src === 'mine';
+  var d = prev && same ? delta(row.q, prev.q) : null;
+  var isNew = has(row.q) && !!C.RP && !(prev && has(prev.q));
+  var open = o.open;
+  var attrs = o.out ? 'data-out="' + esc(row.rid) + '"' : 'data-row="' + esc(row.rid) + '" data-q="' + (has(row.q) ? row.q : '') + '" data-w="' + row.w + '"';
+  return '<div class="rowwrap' + (open ? ' on' : '') + '"><button type="button" class="row' + (o.out ? ' out' : '') + '" data-act="' + esc(o.act) + '" ' + attrs + ' aria-expanded="' + (open ? 'true' : 'false') + '"><span class="name">' + esc(row.name) + '</span>' + (o.tags && !o.out ? '<span class="wt">×' + fmt(row.w) + '</span>' : '') + (has(row.q) ? bar(row.q) + num(row.q, row.src) + (o.out ? '<span class="chg"></span>' : chg(d, isNew)) : chip(noNumber(C.M, row))) + '</button>' + (open ? whyHtml(C, S, rowFacts(C, row.rid)) : '') + '</div>';
+}
+
+// ── cards ───────────────────────────────────────────────────────────────────
+function thumb(M, id, big) { return '<span class="th' + (big ? ' th-big' : '') + (M.items[id].frame ? ' th-' + slug(id) : ' th-none') + '"' + (big ? ' role="img" aria-label="' + esc(M.items[id].name) + ', newest frame"' : ' aria-hidden="true"') + '></span>'; }
+
+function when(t) { return esc(String(t || '').slice(0, 16).replace('T', ' ')); }
+function noteHtml(n) {
+  return '<li class="' + (n.open ? 'n-open' : 'n-done') + '"><span class="tag">' + (n.open ? 'OPEN' : 'CLOSED') + '</span> <q>' + esc(n.words) + '</q><small>' + esc(n.verdict) + ', ' + esc(shortDate(n.t)) + (safeUrl(n.review) ? ' <a href="' + esc(n.review) + '" target="_blank" rel="noopener">review</a>' : '') + ' <code>' + esc(n.id) + '</code>' + (n.context ? '<br>' + esc(n.context) : '') + (n.closedBy ? ' Closed by ' + esc(n.closedBy.lane) + (n.closedBy.head ? ' ' + esc(n.closedBy.head.slice(0, 8)) : '') + '.' : '') + '</small></li>';
+}
+function eventHtml(M, e) {
+  var what = '';
+  if (e.type === 'score') what = '<b>Art pass</b> ' + esc(e.pass) + ': ' + (e.judges.length ? 'judges ' + e.judges.map(fmt).join(' and ') + ', ' : '') + 'mean ' + fmt(has(e.mean) ? e.mean : e.judges.reduce(function (s, x) { return s + x; }, 0) / (e.judges.length || 1)) + (e.lines ? '<br><small>lines ' + esc(e.lines.map(function (l) { return l.join(' '); }).join(' | ')) + '</small>' : '') + (e.gaps && e.gaps.length ? '<br><small>named gaps: ' + esc(e.gaps.join('; ')) + '</small>' : '') + (e.basis ? '<br><small>' + esc(e.basis) + '</small>' : '');
+  else if (e.type === 'signoff') what = '<b>Kevin ' + esc(e.verdict) + '</b>' + (e.words ? ': <q>' + esc(e.words) + '</q>' : '') + (safeUrl(e.review) ? ' <a href="' + esc(e.review) + '" target="_blank" rel="noopener">review</a>' : '') + (e.context ? '<br><small>' + esc(e.context) + '</small>' : '');
+  else if (e.type === 'lane') what = '<b>Lane ' + esc(e.lane) + '</b> ' + esc(e.head ? e.head.slice(0, 8) : 'no head noted') + ' ' + esc(e.verdict) + (e.before !== undefined || e.after !== undefined ? ' ' + (e.before !== undefined ? fmt(e.before) : '?') + ' to ' + (e.after !== undefined ? fmt(e.after) : '?') : '') + (e.rows ? '<br><small>' + esc(e.rows) + '</small>' : '') + (e.closes ? '<br><small>closes ' + esc(e.closes.join(', ')) + '</small>' : '');
+  else if (e.type === 'deploy') what = '<b>Deploy ' + esc(e.number) + '</b> ' + esc(String(e.sha).slice(0, 8)) + (safeUrl(e.url) ? ' <a href="' + esc(e.url) + '" target="_blank" rel="noopener">live</a>' : '');
+  else if (e.type === 'review') what = '<b>Review</b> ' + esc(e.snap) + ', ' + esc(e.judge) + (e.model ? ', ' + esc(e.model) : '') + ': ' + Object.keys(e.cells).map(function (c) { return esc(c) + ' ' + (has(e.cells[c]) ? fmt(e.cells[c]) : 'not scored'); }).join(', ');
+  return '<li><span class="when">' + when(e.t) + '</span> ' + what + '<br><small>' + esc(e.src) + ' <code>' + esc(e.id) + '</code></small></li>';
+}
+
+/* The bot numbers a game shows are its own: review.balance in the data lists [key, label, unit] (model.mjs), and a game with none shows none. */
+function botNumbers(bal, BAL) {
+  if (!bal || !BAL) return [];
+  return BAL.filter(function (b) { return bal[b[0]] !== null && bal[b[0]] !== undefined; }).map(function (b) {
+    var raw = bal[b[0]], val = typeof raw === 'number' ? (b[2] === '%' ? Math.round(raw * 1000) / 10 : Math.round(raw * 100) / 100) : raw;
+    return b[1] + ' ' + val + (typeof raw === 'number' ? b[2] : '');
+  });
+}
+
+function foldButton(S, id, label) { return '<button type="button" class="count' + (S.fold === id ? ' on' : '') + '" data-act="fold:' + esc(id) + '" aria-expanded="' + (S.fold === id ? 'true' : 'false') + '">' + esc(label) + '</button>'; }
+
+/** What sits behind the counts on an open item card. Never in the card's body. */
+function itemFolds(C, S, id) {
+  var M = C.M, it = M.items[id], s = it.s[snapOf(M, it, M.points[C.now])] || {}, bal = s.bal || null, finds = it.findings || [];
+  var flags = bal && bal.flags || [], bots = botNumbers(bal, M.balance), open = it.notes.filter(function (n) { return n.open; }), mine = C.mine.notes[id] || {};
+  var btn = [];
+  btn.push(foldButton(S, 'notes', open.length ? plural(open.length, 'open note') : it.notes.length ? plural(it.notes.length, 'note') : mine.note ? 'Your note' : 'Add a note'));
+  if (finds.length) btn.push(foldButton(S, 'finds', plural(finds.length, 'finding')));
+  if (flags.length) btn.push(foldButton(S, 'flags', plural(flags.length, 'flag')));
+  if (bots.length) btn.push(foldButton(S, 'bot', plural(bots.length, 'bot number')));
+  if (it.events.length) btn.push(foldButton(S, 'events', plural(it.events.length, 'event')));
+  if (it.frame) btn.push(foldButton(S, 'frame', 'Frame'));
+  if (it.theme || it.status || it.player) btn.push(foldButton(S, 'about', 'About'));
+  var body = '';
+  if (S.fold === 'notes') {
+    var VERDICT = { sign: 'You signed this on the earlier page.', signnote: 'You signed this with a note on the earlier page.', redo: 'You sent this back on the earlier page.' };
+    body = (it.notes.length ? '<ul class="ul notes">' + open.concat(it.notes.filter(function (n) { return !n.open; })).map(noteHtml).join('') + '</ul>' : '')
+      + (VERDICT[mine.verdict] ? '<p class="cap">' + VERDICT[mine.verdict] + '</p>' : '')
+      + '<form class="note" data-note="' + esc(id) + '"><label for="note-' + slug(id) + '">Your note</label><textarea id="note-' + slug(id) + '" name="note" rows="3" maxlength="300" placeholder="What should change here">' + esc(mine.note || '') + '</textarea><button type="submit" class="btn">Save note</button></form>';
+  } else if (S.fold === 'finds') {
+    var catName = {}; M.kinds[it.kind].cats.forEach(function (c) { catName[c.id] = c.name; });
+    body = '<ul class="ul notes">' + finds.map(function (f) { return '<li class="' + (f.cls === 'defect' ? 'n-open' : 'n-polish') + '"><span class="tag">' + (f.cls === 'defect' ? 'DEFECT' : 'POLISH') + '</span> ' + esc(f.text) + (f.row && catName[f.row] ? '<small>' + esc(catName[f.row]) + '</small>' : '') + '</li>'; }).join('') + '</ul>';
+  } else if (S.fold === 'flags') body = list(flags);
+  else if (S.fold === 'bot') body = '<p class="cap">Bot numbers. They compare boards with each other and say nothing on their own.</p>' + list(bots);
+  else if (S.fold === 'events') body = '<ol class="ul events">' + it.events.slice().reverse().map(function (e) { return eventHtml(M, e); }).join('') + '</ol>';
+  else if (S.fold === 'frame') body = thumb(M, id, true);
+  else if (S.fold === 'about') body = (it.theme ? '<p>' + esc(it.theme) + '</p>' : '') + (it.player ? '<p class="dimmer">In the game: ' + esc(it.player) + '</p>' : '') + (it.status ? '<p class="dimmer">' + esc(it.status) + '</p>' : '');
+  return '<div class="counts">' + btn.join('') + '</div>' + (body ? '<div class="fold">' + body + '</div>' : '');
+}
+
+/** An item's card. Closed: thumbnail, name, Score, change, chip, the rows as compact bars. */
+function itemCard(C, S, e, o) {
+  var M = C.M, id = e.id, it = M.items[id], r = C.R.items[id], open = S.card === id;
+  var area = M.areas.filter(function (a) { return a.id === it.area; })[0];
+  var sub = [it.region || (it.file ? it.label : ''), area ? area.name : ''].filter(Boolean).join(' · ');
+  var iw = r ? r.w : 1;
+  var head = '<button type="button" class="card-head" data-act="card:' + esc(id) + '" aria-expanded="' + (open ? 'true' : 'false') + '"><span class="card-id"><span class="card-name">' + esc(it.name) + '</span><span class="card-sub">' + chip(e.status) + '<span>' + esc(sub) + (o && o.tags ? ' · counts ×' + fmt(iw) : '') + '</span></span></span><span class="card-score">' + score(e.q) + chg(e.d, e.isNew) + '</span></button>';
+  if (!r || !has(r.q)) {
+    var say = !r ? 'No judge has scored this yet, so it joins no mean.' : !r.built ? 'Not built yet. It counts against Vision, not the Score.' : 'No row is scored yet, so it joins no mean.';
+    return '<article class="card item' + (open ? ' open' : '') + '" id="card-' + slug(id) + '" data-card="' + esc(id) + '" data-score="" data-iw="' + iw + '" data-single="1">' + thumb(M, id) + '<div class="card-main">' + head + '<p class="cap">' + say + '</p>' + (open ? itemFolds(C, S, id) : '') + '</div></article>';
+  }
+  var wl = weightsLine(r.cats);
+  var rows = open
+    ? r.cats.map(function (c) { return rowHtml(C, S, c, { act: 'row:' + c.id, open: S.row === c.id, tags: wl.tags }); }).join('')
+    : r.cats.map(function (c) { return '<div class="row" data-row="' + esc(c.rid) + '" data-q="' + (has(c.q) ? c.q : '') + '" data-w="' + c.w + '"><span class="name">' + esc(c.name) + '</span>' + (wl.tags ? '<span class="wt">×' + fmt(c.w) + '</span>' : '') + (has(c.q) ? bar(c.q) + num(c.q, c.src) : '<span class="none">' + noNumber(M, c).toLowerCase() + '</span>') + '</div>'; }).join('');
+  var more = open ? (has(r.v) ? '<p class="meta">Vision <b>' + fmt(r.v) + '%</b></p>' : '') + historyLine(C, function (R) { return R.items[id] ? R.items[id].q : null; }) + itemFolds(C, S, id) : '';
+  return '<article class="card item' + (open ? ' open' : '') + '" id="card-' + slug(id) + '" data-card="' + esc(id) + '" data-score="' + (has(e.q) ? e.q : '') + '" data-iw="' + iw + '"' + (open ? '' : ' data-act="card:' + esc(id) + '"') + '>' + thumb(M, id) + '<div class="card-main">' + head + '<div class="rows' + (open ? '' : ' compact') + '">' + rows + '</div><p class="cap wl">' + esc(wl.text) + '</p>' + more + '</div></article>';
+}
+
+/** A single judged line as its own card: there are no rows under it, so the Score is the line. */
+function lineCard(C, S, e) {
+  var M = C.M, id = e.id, open = S.card === id, row = C.R.rows[id];
+  var area = M.areas.filter(function (a) { return a.id === e.area; })[0];
+  return '<article class="card line' + (open ? ' open' : '') + '" id="card-' + slug(id) + '" data-card="' + esc(id) + '" data-score="' + (has(e.q) ? e.q : '') + '" data-single="1"><button type="button" class="card-head" data-act="card:' + esc(id) + '" aria-expanded="' + (open ? 'true' : 'false') + '"><span class="card-id"><span class="card-name">' + esc(e.name) + '</span><span class="card-sub">' + chip(e.status) + '<span>' + esc(area ? area.name : '') + (isHis(row.src) ? ' · your score' : '') + '</span></span></span><span class="card-score">' + score(e.q) + chg(e.d, e.isNew) + '</span></button>' + (open ? whyHtml(C, S, rowFacts(C, id)) : '') + '</article>';
+}
+
+function entryCard(C, S, e) { return e.type === 'item' ? itemCard(C, S, e) : lineCard(C, S, e); }
+
+function sortEntries(list, sort) {
+  var by = sort === 'name' ? function (a, b) { return a.name < b.name ? -1 : a.name > b.name ? 1 : 0; }
+    : sort === 'chg' ? function (a, b) { return (has(b.d) ? Math.abs(b.d) : -1) - (has(a.d) ? Math.abs(a.d) : -1) || (a.name < b.name ? -1 : 1); }
+    : function (a, b) { return (has(a.q) ? a.q : 1e9) - (has(b.q) ? b.q : 1e9) || (a.name < b.name ? -1 : 1); };
+  return list.slice().sort(by);
+}
+function sortSelect(S) { return '<label class="pick"><span>Sort</span><select id="pick-sort" data-set="sort"><option value="low"' + (S.sort === 'low' ? ' selected' : '') + '>Lowest</option><option value="chg"' + (S.sort === 'chg' ? ' selected' : '') + '>Most moved</option><option value="name"' + (S.sort === 'name' ? ' selected' : '') + '>Name</option></select></label>'; }
+
+// ── screens ─────────────────────────────────────────────────────────────────
+/** The first screen: the Score and its change, Vision, the areas, the lowest five, what moved. Nothing else above the fold. */
+function gameHtml(C) {
+  var M = C.M, R = C.R, RP = C.RP;
+  var liveAreas = R.areas.filter(function (a) { return a.live; });
+  var rows = liveAreas.map(function (a) { return { name: a.name, q: a.q, w: a.w }; });
+  var wl = weightsLine(rows, 'areas');
+  var areas = liveAreas.map(function (a) {
+    var was = RP ? RP.area[a.id] : null;
+    return '<a class="row" href="#area--' + slug(a.id) + '" data-row="area:' + esc(a.id) + '" data-q="' + (has(a.q) ? a.q : '') + '" data-w="' + a.w + '"><span class="name">' + esc(a.name) + '</span><span class="wt">×' + fmt(a.w) + '</span>' + bar(a.q) + num(a.q) + chg(was ? delta(a.q, was.q) : null) + '</a>';
+  }).join('');
+  var link = function (e) { return '#area--' + slug(e.area) + '--c-' + slug(e.id); };
+  var low = lowest(C.E, 5).map(function (e) { return '<li><a href="' + link(e) + '"><span class="name">' + esc(e.name) + '</span>' + num(e.q) + '</a></li>'; }).join('');
+  var mov = movers(C.E, 5).map(function (e) { return '<li><a href="' + link(e) + '"><span class="name">' + esc(e.name) + '</span>' + chg(e.d) + '</a></li>'; }).join('');
+  return '<div class="first"><div class="game" data-card="game" data-score="' + (has(R.q) ? R.q : '') + '"><section class="hero" data-block="hero"><div class="hero-main"><span class="eyebrow">Score</span>' + score(R.q, true) + '<span class="hero-chg">' + chg(RP ? delta(R.q, RP.q) : null) + (C.since ? '<span>since ' + esc(C.since) + '</span>' : '') + spark(steps(M).map(function (i) { return C.P[i].q; })) + '</span></div>'
+    + '<div class="hero-side"><span class="eyebrow">Vision</span><span class="mid"><b>' + (has(R.v) ? fmt(R.v) + '%' : '') + '</b>' + chg(RP ? delta(R.v, RP.v) : null) + '</span><span class="five">of the v1 plan built</span></div></section>'
+    + '<section class="block" data-block="areas"><h2 class="eyebrow">Areas</h2><div class="rows">' + areas + '</div><p class="cap wl">' + (wl.plain ? esc(wl.text) : 'The Score is the weighted mean of the areas, by the × numbers.') + '</p></section></div>'
+    + '<div class="two"><section class="block" data-block="lowest"><h2 class="eyebrow">Lowest five</h2><ol class="mini">' + low + '</ol></section><section class="block" data-block="moved"><h2 class="eyebrow">Moved since ' + esc(C.since || 'last time') + '</h2><ol class="mini">' + (mov || '<li class="dimmer">Nothing moved.</li>') + '</ol></section></div></div>'
+    + nextHtml(C)
+    + '<section class="block below" data-block="read"><h2 class="eyebrow">How to read it</h2><ul class="ul"><li>A Score is a whole number from 0 to 100. It is the weighted mean of the numbers printed under it.</li><li>' + M.ship + ' ships. ' + M.close + ' is close. Under ' + M.close + ' is open.</li><li>Vision is the share of the v1 plan that exists and works.</li><li>Art is the blind art judges’ score.</li></ul>'
+    + (M.questions.length ? '<p><a class="btn" href="#you">' + plural(M.questions.length, 'question') + ' for you</a></p>' : '') + '</section>';
+}
+
+/** Build next: the five rows with the most pull, each with its unmet v1 items and failed checks.
+ *  Only a dossier with a rubric shows it, and it sits under the first screen. */
+function nextHtml(C) {
+  var M = C.M;
+  if (!M.rubric) return '';
+  var list = buildNext(M, C.R, 5);
+  var li = list.map(function (x) {
+    var und = undoneOf(M.rows[x.rid].rubric, M.rows[x.rid].s[M.points[C.now].snap]);
+    return '<li><a href="#area--' + slug(x.area) + '--c-' + slug(x.rid) + '"><b>' + esc(x.name) + '</b></a> <small>' + esc(x.areaName) + ', Score ' + (has(x.q) ? fmt(x.q) : 'none') + (has(x.v) ? ', Vision ' + fmt(x.v) + '%' : '') + (x.rubric && !x.judged ? '. Not judged against the rubric yet.' : '') + '</small>'
+      + (und.length ? '<ul class="ul">' + und.map(function (u) { return '<li>' + (u.kind === 'v1' ? 'v1: ' : 'Check: ') + esc(u.text) + ' <code>' + esc(u.id) + '</code></li>'; }).join('') + '</ul>' : '') + '</li>';
+  }).join('');
+  return '<section class="block below" data-block="next"><h2 class="eyebrow">Build next</h2>' + (li ? '<ol class="ul">' + li + '</ol><p class="cap">Ranked by how far each row sits under ' + M.ship + ' and its Vision under ' + M.vmark + '%, times its weights. A target never changes a number.</p>' : '<p class="empty">Every judged row is at ' + M.ship + ' with Vision at ' + M.vmark + '% or more.</p>') + '</section>';
+}
+
+/** One area: its Score, the rows under it, then the cards of the items it holds. */
+function areaHtml(C, S) {
+  var M = C.M, a = M.areas.filter(function (x) { return x.id === S.area; })[0];
+  if (!a) return '<p class="empty">No such area. <a href="#game">Back to the game.</a></p>';
+  var r = C.R.area[a.id], was = C.RP ? C.RP.area[a.id] : null;
+  var named = r.kids.map(function (k) { return k.type === 'group' ? { name: groupName(M, k), q: k.q, w: k.w } : k; });
+  var wl = weightsLine(named);
+  var rows = r.kids.map(function (k) {
+    if (k.type === 'group') {
+      var gw = was ? was.kids.filter(function (x) { return x.id === k.id; })[0] : null;
+      return '<div class="rowwrap"><a class="row" href="#group-' + slug(k.id) + '" data-act="jump:group-' + slug(k.id) + '" data-row="group:' + esc(k.id) + '" data-q="' + (has(k.q) ? k.q : '') + '" data-w="' + k.w + '"><span class="name">' + esc(groupName(M, k)) + '</span>' + (wl.tags ? '<span class="wt">×' + fmt(k.w) + '</span>' : '') + (has(k.q) ? bar(k.q) + num(k.q) + chg(gw ? delta(k.q, gw.q) : null, !gw && !!C.RP) : chip('NOT BUILT')) + '</a></div>';
+    }
+    return rowHtml(C, S, k, { act: 'card:' + k.rid, open: S.card === k.rid, tags: wl.tags });
+  }).join('');
+  var folds = '<div class="counts">' + (r.replaced.length ? foldButton(S, 'replaced', plural(r.replaced.length, 'summary row') + ' replaced') : '') + (a.gaps.length ? foldButton(S, 'gaps', plural(a.gaps.length, 'gap')) : '') + (a.summary ? foldButton(S, 'summary', 'Summary') : '') + '</div>'
+    + (S.fold === 'replaced' ? '<div class="fold"><p class="cap">Each of these was one judged line for many things. The items are now scored on their own, so these no longer count. Their last numbers are kept.</p><div class="rows">' + r.replaced.map(function (k) { return rowHtml(C, S, k, { act: 'card:' + k.rid, open: S.card === k.rid, out: true }); }).join('') + '</div></div>'
+      : S.fold === 'gaps' ? '<div class="fold"><p class="cap">Planned for v1 and not built or not proven yet.</p>' + list(a.gaps) + '</div>' : S.fold === 'summary' ? '<div class="fold"><p>' + esc(a.summary) + '</p>' + (a.why ? '<p class="dimmer">' + esc(a.why) + '</p>' : '') + '</div>' : '');
+  var groups = (a.groups || []).map(function (g) {
+    var k = r.kids.filter(function (x) { return x.id === a.id + ':' + g.kind; })[0];
+    if (!k) return '';
+    var list = sortEntries(C.E.filter(function (e) { return e.type === 'item' && g.items.indexOf(e.id) >= 0; }), S.sort);
+    var ws = list.map(function (e) { return C.R.items[e.id]; }).filter(function (x) { return x && has(x.q); }).map(function (x) { return x.w; });
+    var even = ws.every(function (w) { return w === ws[0]; });
+    var cap = !has(k.q) ? 'Nothing here is scored yet.' : fmt(k.q) + ' is the ' + (even ? 'plain' : 'weighted') + ' mean of the ' + (k.n === 1 ? 'one Score' : k.n + ' Scores') + ' below' + (even ? '.' : ', by the × numbers.') + (k.n < k.of ? ' ' + k.n + ' of ' + k.of + (k.n === 1 ? ' is' : ' are') + ' scored.' : '');
+    if (k.file) cap += ' Vision ' + fmt(k.v) + '%: ' + k.built + ' of ' + k.of + (k.built === 1 ? ' is' : ' are') + ' built.';
+    return '<section class="group" id="group-' + slug(k.id) + '" data-group="' + esc(k.id) + '" data-score="' + (has(k.q) ? k.q : '') + '"><div class="group-head"><h2>' + esc(groupName(M, k)) + ' <span class="num">' + (has(k.q) ? fmt(k.q) : '') + '</span></h2>' + sortSelect(S) + '</div><p class="cap">' + cap + '</p><div class="cards">' + list.map(function (e) { return itemCard(C, S, e, { tags: !even }); }).join('') + '</div></section>';
+  }).join('');
+  var looseHere = C.E.filter(function (e) { return e.area === a.id && M.loose.indexOf(e.id) >= 0; });
+  var loose = looseHere.length ? '<section class="group"><div class="group-head"><h2>Not scored yet</h2></div><p class="cap">Filed here. They join no mean until a judge scores them.</p><div class="cards">' + looseHere.map(function (e) { return itemCard(C, S, e); }).join('') + '</div></section>' : '';
+  return '<a class="back" href="#game">‹ Game</a><article class="card area open" data-card="area:' + esc(a.id) + '" data-score="' + (has(r.q) ? r.q : '') + '"><div class="card-main"><div class="card-head"><span class="card-id"><h1 class="card-name">' + esc(a.name) + '</h1><span class="card-sub">' + chip(statusOf(M, r.q)) + '<span>' + esc(a.note) + '</span></span></span><span class="card-score">' + score(r.q) + chg(was && was.live ? delta(r.q, was.q) : null, has(r.q) && !!was && !was.live) + '</span></div><div class="rows">' + rows + '</div><p class="cap wl">' + esc(wl.text) + '</p><p class="meta">Vision <b>' + (has(r.v) ? fmt(r.v) + '%' : 'not set') + '</b></p>' + historyLine(C, function (R) { return R.area[a.id].q; }) + folds + '</div></article>' + groups + loose;
+}
+
+/** The cards that pass the filters, in order. */
+function filtered(C, S) {
+  var M = C.M, words = String(S.q || '').toLowerCase().split(/\s+/).filter(Boolean);
+  var areaName = {}; M.areas.forEach(function (a) { areaName[a.id] = a.name; });
+  var out = C.E.filter(function (e) {
+    if (S.fa && e.area !== S.fa) return false;
+    if (S.fs && e.status !== STATUS_SLUG[S.fs]) return false;
+    var hay = (e.name + ' ' + (areaName[e.area] || '') + ' ' + e.extra + ' ' + e.id).toLowerCase();
+    return words.every(function (w) { return hay.indexOf(w) >= 0; });
+  });
+  return sortEntries(out, S.sort);
+}
+function cardsHtml(C, S) {
+  var list = filtered(C, S);
+  var n = {}; list.forEach(function (e) { n[e.status] = (n[e.status] || 0) + 1; });
+  var tally = ['SHIPS', 'CLOSE', 'OPEN', 'NOT BUILT', 'NOT SCORED'].filter(function (s) { return n[s]; }).map(function (s) { return n[s] + ' ' + s.toLowerCase(); }).join(' · ');
+  return '<p class="cap tally">' + plural(list.length, 'thing') + (tally ? ' · ' + tally : '') + '</p>' + (list.length ? list.map(function (e) { return entryCard(C, S, e); }).join('') : '<p class="empty">Nothing matches. Clear a filter or the search.</p>');
+}
+
+/** Everything, findable: a search box, two filters, a sort, and the closed cards. */
+function allHtml(C, S) {
+  var M = C.M;
+  var opt = function (v, label, cur) { return '<option value="' + esc(v) + '"' + (v === cur ? ' selected' : '') + '>' + esc(label) + '</option>'; };
+  return '<h1 class="vh">Everything</h1><div class="tools"><input type="search" id="find" data-set="q" placeholder="Search by name" value="' + esc(S.q) + '" aria-label="Search by name" autocomplete="off">'
+    + '<div class="picks"><label class="pick"><span>Area</span><select id="pick-area" data-set="fa">' + opt('', 'All areas', S.fa) + M.areas.map(function (a) { return opt(a.id, a.name, S.fa); }).join('') + '</select></label>'
+    + '<label class="pick"><span>Status</span><select id="pick-status" data-set="fs">' + opt('', 'Any', S.fs) + Object.keys(STATUS_SLUG).map(function (k) { var s = STATUS_SLUG[k]; return opt(k, s.charAt(0) + s.slice(1).toLowerCase(), S.fs); }).join('') + '</select></label>' + sortSelect(S) + '</div></div><div class="cards" id="cards">' + cardsHtml(C, S) + '</div>';
+}
+
+/** His page: the questions, at most ten, each with the exact line to type; his notes; his scores; his weights. */
+function youHtml(C, S) {
+  var M = C.M, mine = C.mine;
+  var qs = M.questions.slice(0, 10).map(function (q) {
+    var about = q.about && (M.items[q.about] || M.rows[q.about]);
+    return '<article class="q" data-question="' + esc(q.id) + '"><p class="q-text">' + esc(q.q) + '</p>' + (about ? '<p class="cap">About ' + esc(about.name) + '.</p>' : '') + '<ul class="opts">' + q.opts.map(function (o) {
+      var line = M.game + ' ' + q.id + ' ' + o.id;
+      return '<li><span class="opt-label">' + esc(o.label) + (q.rec === o.id ? ' <span class="tag rec">Recommended</span>' : '') + '</span><code class="line">' + esc(line) + '</code><button type="button" class="btn ghost" data-copy="' + esc(line) + '">Copy</button></li>';
+    }).join('') + '</ul></article>';
+  }).join('');
+  var notes = [];
+  Object.keys(M.items).forEach(function (id) { M.items[id].notes.forEach(function (n) { if (n.open) notes.push({ id: id, n: n }); }); });
+  var areaOf = function (id) { return M.items[id].area; };
+  var noteList = notes.map(function (x) { return '<li><q>' + esc(x.n.words) + '</q><small><a href="#' + (areaOf(x.id) ? 'area--' + slug(areaOf(x.id)) : 'all') + '--c-' + slug(x.id) + '--f-notes">' + esc(M.items[x.id].name) + '</a>, ' + esc(shortDate(x.n.t)) + '</small></li>'; }).join('');
+  var ovs = Object.keys(mine.OV).filter(function (id) { return C.R.rows[id] && (has(mine.OV[id].quality) || mine.OV[id].note); }).map(function (id) {
+    var r = C.R.rows[id], o = mine.OV[id], name = r.item ? M.items[r.item].name + ': ' + r.name : r.name;
+    return '<li><b>' + esc(name) + '</b> ' + (has(o.quality) ? 'yours ' + fmt(o.quality) + ', the judges ' + (has(r.jq) ? fmt(r.jq) : 'none') : 'note only') + (o.note ? '<br><q>' + esc(o.note) + '</q>' : '') + '</li>';
+  });
+  var pageNotes = Object.keys(mine.notes).filter(function (id) { return M.items[id] && mine.notes[id].note; }).map(function (id) { return '<li><b>' + esc(M.items[id].name) + '</b><br><q>' + esc(mine.notes[id].note) + '</q></li>'; });
+  var sliders = M.areas.map(function (a) {
+    var w = C.R.area[a.id].w;
+    return '<div class="wrow"><label for="w-' + slug(a.id) + '">' + esc(a.name) + '</label><input type="range" id="w-' + slug(a.id) + '" min="0" max="40" step="1" value="' + w + '" data-w="' + esc(a.id) + '"><span class="num" data-wv="' + esc(a.id) + '">×' + fmt(w) + '</span></div>';
+  }).join('');
+  return '<h1 class="vh">For you</h1><section class="block" data-block="questions"><h2 class="eyebrow">Questions for you <span class="n">' + M.questions.length + ' of 10</span></h2>' + (qs ? qs + '<p class="cap">Type the line in the chat. A tap here copies it and decides nothing.</p>' : '<p class="empty">No open questions.</p>') + '</section>'
+    + '<section class="block" data-block="notes"><h2 class="eyebrow">Your open notes <span class="n">' + notes.length + '</span></h2>' + (noteList ? '<ul class="ul notes">' + noteList + '</ul>' : '<p class="empty">No open notes.</p>') + '</section>'
+    + '<section class="block" data-block="mine"><h2 class="eyebrow">Your scores and notes on this page</h2>' + (ovs.length || pageNotes.length ? '<ul class="ul notes">' + ovs.concat(pageNotes).join('') + '</ul>' : '<p class="empty">None yet. Open any row, tap Evidence, and give it your own score.</p>') + '<p class="save" id="save" role="status"></p><p><button type="button" class="btn" data-act="copy-mine">Copy for the conductor</button></p></section>'
+    + '<section class="block" data-block="weights"><h2 class="eyebrow">Weights</h2><p class="cap">How much each area counts in the Score. A row’s own weight sits with its evidence.</p>' + sliders + '<p><button type="button" class="btn ghost" data-act="reset-weights">Back to the recommended weights</button></p></section>';
+}
+
+/** What an item file's snapshot replaced, in words: one dated "rescored" note with the old and the new printed. */
+function swapNote(C, i) {
+  var M = C.M, p = M.points[i];
+  if (!p.file || i < 1) return '';
+  var x = swapsAt(M, C.P[i - 1], C.P[i]);
+  var lines = x.swaps.map(function (w) {
+    var olds = w.rows.map(function (r) { return esc(r.name) + ' <b>' + (has(r.q) ? fmt(r.q) : 'not scored') + '</b>'; }).join(', ');
+    return '<li>' + olds + ' gave way to ' + esc(groupName(M, w)) + ' <b>' + fmt(w.groupQ) + '</b>' + (w.groupArea !== w.areaName ? ' in ' + esc(w.groupArea) : '') + '. ' + esc(w.areaName) + ' <b>' + (has(w.was) ? fmt(w.was) : 'not scored') + '</b> to <b>' + (has(w.now) ? fmt(w.now) : 'not scored') + '</b>.</li>';
+  });
+  if (x.linked) lines.push('<li>' + plural(x.linked, 'row') + ' now ' + (x.linked === 1 ? 'reads' : 'read') + ' the Score of an item scored on its own.</li>');
+  return lines.length ? '<p class="swap"><b>Rescored: items replaced the summary ' + (x.swaps.reduce(function (n, w) { return n + w.rows.length; }, 0) === 1 ? 'row' : 'rows') + '.</b></p><ul class="ul">' + lines.join('') + '</ul>' : '';
+}
+
+/** The record over time: every point, and what changed between any two. */
+function historyHtml(C, S) {
+  var M = C.M, n = M.points.length;
+  var a = S.a >= 0 && S.a < n ? S.a : Math.max(0, C.prev), b = S.b >= 0 && S.b < n ? S.b : C.now;
+  var A = C.P[a], B = C.P[b];
+  var label = function (p) { return shortDate(p.date) + ' ' + (p.kind === 'rescore' ? 'rescored: ' + p.label : p.label); };
+  var pts = M.points.map(function (p, i) {
+    var sn = M.snaps[p.id] || {}, fid = 'src:' + p.id;
+    var more = p.kind === 'rescore' ? '<p>' + esc(p.what) + '</p><p class="dimmer"><small>' + esc(p.src) + ' <code>' + esc(p.id) + '</code></small></p>'
+      : swapNote(C, i) + foldButton(S, fid, 'Judges and sources') + (S.fold === fid ? '<div class="fold">' + (sn.judges ? '<p>' + esc(sn.judges) + '</p>' : '') + (sn.sources ? list(sn.sources) : '') + '<p class="dimmer"><small>' + esc(sn.src) + '</small>' + (safeUrl(sn.url) ? ' <a href="' + esc(sn.url) + '" target="_blank" rel="noopener">its page</a>' : '') + '</p></div>' : '');
+    return '<li class="point' + (i === C.now ? ' now' : '') + '" data-point="' + esc(p.id) + '" data-score="' + (has(C.P[i].q) ? C.P[i].q : '') + '"><div class="point-head"><span class="when">' + esc(p.date) + '</span><span class="point-name">' + esc(p.kind === 'rescore' ? 'Rescored: ' + p.label : p.label) + '</span><span class="num">' + (has(C.P[i].q) ? fmt(C.P[i].q) : '') + '</span></div><p class="cap">Vision ' + (has(C.P[i].v) ? fmt(C.P[i].v) + '%' : 'not set') + '</p>' + more + '</li>';
+  }).reverse().join('');
+  var sel = function (id, cur) { return '<select id="' + id + '" data-set="' + (id === 'cmp-a' ? 'a' : 'b') + '">' + M.points.map(function (p, i) { return '<option value="' + i + '"' + (i === cur ? ' selected' : '') + '>' + esc(label(p)) + '</option>'; }).join('') + '</select>'; };
+  var line = function (name, x, y, href) { return '<tr><td class="name">' + (href ? '<a href="' + href + '">' + esc(name) + '</a>' : esc(name)) + '</td><td class="num">' + (has(x) ? fmt(x) : '') + '</td><td class="num">' + (has(y) ? fmt(y) : '') + '</td><td>' + chg(delta(y, x), has(y) && !has(x)) + '</td></tr>'; };
+  var top = line('The game', A.q, B.q) + M.areas.map(function (ar) { return line(ar.name, A.area[ar.id].q, B.area[ar.id].q, '#area--' + slug(ar.id)); }).join('');
+  var moved = entries(M, B, A).filter(function (e) { return (has(e.d) && e.d !== 0) || e.isNew; }).sort(function (x, y) { return (has(y.d) ? Math.abs(y.d) : 0) - (has(x.d) ? Math.abs(x.d) : 0) || (x.name < y.name ? -1 : 1); });
+  var showAll = S.fold === 'allmoves', shown = showAll ? moved : moved.slice(0, 12);
+  var rows = shown.map(function (e) { return line(e.name, e.pq, e.q, '#area--' + slug(e.area) + '--c-' + slug(e.id)); }).join('');
+  return '<h1 class="vh">History</h1><section class="block" data-block="points"><h2 class="eyebrow">The record</h2><ol class="points">' + pts + '</ol></section>'
+    + '<section class="block" data-block="compare"><h2 class="eyebrow">What changed</h2><div class="picks"><label class="pick"><span>From</span>' + sel('cmp-a', a) + '</label><label class="pick"><span>To</span>' + sel('cmp-b', b) + '</label></div>'
+    + '<table class="cmp"><thead><tr><th scope="col">Level</th><th scope="col">From</th><th scope="col">To</th><th scope="col">Change</th></tr></thead><tbody>' + top + '</tbody></table>'
+    + '<h3 class="eyebrow">' + (moved.length ? plural(moved.length, 'thing') + ' moved' : 'Nothing under the areas moved') + '</h3>' + (rows ? '<table class="cmp"><tbody>' + rows + '</tbody></table>' : '') + (moved.length > 12 ? '<p>' + foldButton(S, 'allmoves', showAll ? 'Show the top 12' : 'Show all ' + moved.length) + '</p>' : '') + '</section>'
+    + (M.reviews.length ? '<section class="block" data-block="reviews"><h2 class="eyebrow">Sign-off reviews</h2><ul class="ul">' + M.reviews.map(function (r) { return '<li>' + (safeUrl(r.url) ? '<a href="' + esc(r.url) + '" target="_blank" rel="noopener">' + esc(r.name) + '</a>' : esc(r.name)) + ' <small>' + esc(r.date) + ', ' + esc(r.panes) + ' panes, ' + esc(r.signed) + ' signed, ' + esc(r.notes) + ' notes</small></li>'; }).join('') + '</ul></section>' : '');
+}
+
+/** What the header names: the newest history point the Score reflects, by its kind and its day.
+ *  A deploy is no such point: a build no judge has scored moves no number here. */
+function stampOf(M) {
+  var p = M.points[M.points.length - 1];
+  return (p.kind === 'rescore' ? 'Rescored' : p.file ? 'Items scored' : p.pass ? 'Art pass' : 'Reviewed') + ' ' + shortDate(p.date);
+}
+
+var TABS = [['game', 'Game'], ['all', 'Everything'], ['you', 'For you'], ['history', 'History']];
+function tabsHtml(C, S) {
+  var cur = S.view === 'area' ? 'game' : S.view;
+  return TABS.map(function (t) { return '<a href="#' + (t[0] === 'game' ? 'game' : t[0]) + '" class="tab' + (cur === t[0] ? ' on' : '') + '"' + (cur === t[0] ? ' aria-current="page"' : '') + '>' + t[1] + (t[0] === 'you' && C.M.questions.length ? ' <span class="dot">' + C.M.questions.length + '</span>' : '') + '</a>'; }).join('');
+}
+
+function viewHtml(C, S) {
+  return S.view === 'area' ? areaHtml(C, S) : S.view === 'all' ? allHtml(C, S) : S.view === 'you' ? youHtml(C, S) : S.view === 'history' ? historyHtml(C, S) : gameHtml(C);
+}
+
+
+var M = JSON.parse(document.getElementById('page-data').textContent);
+var IDS = slugIndex(M);
+var STORES = {"reviewKey":"whomp.dossier.review.v1","notesKey":"whomp.dossier.notes.v1","scoresCollection":"overrides","weightsDoc":"review/weights","signDoc":"signoffs/board-dossier"};
+var KEY = STORES.reviewKey, NOTE_KEY = STORES.notesKey, SIGN_DOC = STORES.signDoc;
+var BASE = { W: M.kevin.weights, OV: M.kevin.scores };
+var mine = { W: { pillars: {}, cats: {} }, OV: {}, notes: {} };
+var db = null, storeW = null, storeOV = null, storeSign = null, later = false;
+/* What he writes before the store can take it waits here, safe in this browser, and goes out once
+   the store has been read: a weights or a notes write replaces its document whole, so neither is
+   ever written over a document the page has not read. */
+var rt = typeof window !== 'undefined' ? window.claude : null;
+var coming = !!(rt && typeof rt.use === 'function');       // a store may yet answer
+var signRead = false, waiting = {};                        // notes, by item
+var weightsRead = false, wWait = null;                     // weight changes: { pillars, cats, reset }
+var ovWait = {}, sent = {};                                // scores before the handle; scores written that no snapshot has shown yet
+var WAIT = 'Saved in this browser. It goes to the conductor as soon as your saved answers load.';
+var S = parseHash(location.hash, IDS), C = null;
+var view = document.getElementById('view'), tabs = document.getElementById('tabs'), toastEl = document.getElementById('toast'), toastT = 0;
+
+function local(key, v) { try { if (v === undefined) return JSON.parse(localStorage.getItem(key) || 'null'); localStorage.setItem(key, JSON.stringify(v)); } catch (e) { return null; } }
+function toast(s) { toastEl.textContent = s; toastEl.hidden = false; clearTimeout(toastT); toastT = setTimeout(function () { toastEl.hidden = true; }, 2600); var e = document.getElementById('save'); if (e) e.textContent = s; }
+function where() { return db ? 'Saved for the conductor.' : 'Saved in this browser. Copy it for the conductor from For you.'; }
+
+/* The kept values, then this browser's, then the page's store: the newest source wins a key. */
+function merge() {
+  var l = local(KEY) || {};
+  var w = { pillars: Object.assign({}, BASE.W.pillars), cats: Object.assign({}, BASE.W.cats) };
+  [storeW || l.W, wWait].forEach(function (src) {
+    if (src) { if (src.reset) w = { pillars: {}, cats: {} }; Object.assign(w.pillars, src.pillars || {}); Object.assign(w.cats, src.cats || {}); }
+  });
+  var o = Object.assign({}, BASE.OV), s = Object.assign({}, storeOV || l.OV || {}, sent, ovWait);
+  Object.keys(s).forEach(function (id) { var x = s[id]; if (x && (has(x.quality) || x.note)) o[id] = x; else delete o[id]; });
+  var notes = {}, ln = local(NOTE_KEY) || {};
+  /* The store's document wins where it has one. Where it holds none, what this browser kept still shows. */
+  var panes = signRead && storeSign ? storeSign.panes || {} : ln;
+  Object.keys(panes || {}).forEach(function (id) { var a = panes[id]; if (a && (a.note || a.verdict)) notes[id] = { note: a.note || '', verdict: a.verdict || '' }; });
+  Object.keys(waiting).forEach(function (id) { notes[id] = { note: waiting[id], verdict: (notes[id] && notes[id].verdict) || '' }; });
+  mine = { W: w, OV: o, notes: notes };
+}
+function compute() { merge(); C = context(M, mine); }
+
+function paint(scrollTo) {
+  var a = document.activeElement, keep = a && a.id && view.contains(a) ? { id: a.id, s: a.selectionStart, e: a.selectionEnd } : null;
+  view.innerHTML = viewHtml(C, S);
+  tabs.innerHTML = tabsHtml(C, S);
+  if (keep) { var el = document.getElementById(keep.id); if (el) { el.focus({ preventScroll: true }); try { if (keep.s !== null && keep.s !== undefined) el.setSelectionRange(keep.s, keep.e); } catch (e) {} } }
+  if (scrollTo === 'top') window.scrollTo(0, 0);
+  else if (scrollTo === 'card' && S.card) { var c = document.getElementById('card-' + slug(S.card)) || view.querySelector('[data-row="' + S.card + '"]'); if (c) c.scrollIntoView({ block: 'start' }); else window.scrollTo(0, 0); }
+}
+function address() { var h = '#' + (hashOf(S) || 'game'); if (location.hash !== h) { try { location.replace(h); } catch (e) { try { location.hash = h; } catch (e2) {} } } }
+function act() { address(); paint(); }
+function busy() { var a = document.activeElement; return !!(a && view.contains(a) && /^(INPUT|TEXTAREA)$/.test(a.tagName) && a.type !== 'search'); }
+function refresh() { if (busy()) { later = true; return; } later = false; compute(); paint(); }
+
+function keepLocal() {
+  var ov = {}; Object.keys(mine.OV).forEach(function (id) { ov[id] = mine.OV[id]; });
+  Object.keys(BASE.OV).forEach(function (id) { if (!mine.OV[id]) ov[id] = { quality: null, note: '' }; });
+  local(KEY, { W: { pillars: mine.W.pillars, cats: mine.W.cats, reset: true }, OV: ov, at: new Date().toISOString() });
+}
+/* A change to his weights: { pillars, cats } to set, or { reset: true }. */
+function changeWeights(delta) {
+  if (delta.reset) mine.W = { pillars: {}, cats: {} };
+  Object.assign(mine.W.pillars, delta.pillars || {}); Object.assign(mine.W.cats, delta.cats || {});
+  keepLocal();
+  if (!db && !coming) { toast(where()); return; }
+  if (!db || !weightsRead) {
+    if (delta.reset || !wWait) wWait = { pillars: {}, cats: {}, reset: !!delta.reset };
+    Object.assign(wWait.pillars, delta.pillars || {}); Object.assign(wWait.cats, delta.cats || {});
+    toast(WAIT); return;
+  }
+  writeWeights();
+}
+function writeWeights() {
+  var body = { pillars: mine.W.pillars, cats: mine.W.cats, reset: true, at: new Date().toISOString() };
+  storeW = body;
+  db.doc(STORES.weightsDoc).set(body).then(function () { toast(where()); }, function (err) { toast('The weights did not save (' + ((err && err.code) || 'error') + '). They are kept in this browser.'); });
+}
+function writeScore(id, data) {
+  var key = id.replace(/[^a-zA-Z0-9_-]/g, '~');
+  sent[id] = data || { quality: null, note: '' };
+  db.collection(STORES.scoresCollection).doc(key).set({ id: id, quality: data ? data.quality : null, note: data ? data.note : '', at: new Date().toISOString() }).then(function () { toast(where()); }, function (err) { toast('Your score did not save (' + ((err && err.code) || 'error') + '). It is kept in this browser.'); });
+}
+function saveScore(id, data) {
+  if (data) mine.OV[id] = data; else delete mine.OV[id];
+  if (!db && coming) ovWait[id] = data || { quality: null, note: '' };
+  keepLocal();
+  if (db) writeScore(id, data); else toast(coming ? WAIT : where());
+  compute(); paint();
+}
+function saveNote(id, text) {
+  var ln = local(NOTE_KEY) || {};
+  ln[id] = Object.assign({}, ln[id], { note: text }); local(NOTE_KEY, ln);
+  if (!db && !coming) { compute(); paint(); toast(where()); return; }
+  /* The earlier page kept one document of answers a pane, and a write replaces it whole. So nothing
+     is written until that document has been read: a note typed before then, or before the store
+     itself has answered, waits, safe in this browser. */
+  if (!db || !signRead) { waiting[id] = text; compute(); paint(); toast(WAIT); return; }
+  storeSign = withNote(signBase(), id, text, new Date().toISOString()); compute(); paint();
+  writeSign();
+}
+/* The document a note is written onto: the store's own, or, where the store holds none, one seeded
+   with the notes this browser kept, so his first write there leaves none of them behind. */
+function signBase() {
+  if (storeSign) return storeSign;
+  var ln = local(NOTE_KEY) || {}, panes = {};
+  Object.keys(ln).forEach(function (id) { if (ln[id] && ln[id].note) panes[id] = { note: ln[id].note }; });
+  return { panes: panes };
+}
+function writeSign() {
+  db.doc(SIGN_DOC).set(storeSign).then(function () { toast(where()); }, function (err) { toast('Your note did not save (' + ((err && err.code) || 'error') + '). It is kept in this browser.'); });
+}
+function copyText(text, done) {
+  var ok = function () { toast(done); }, no = function () { toast('Copy did not work here. Select the line and copy it.'); };
+  try { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(ok, no); else no(); } catch (e) { no(); }
+}
+
+document.addEventListener('click', function (ev) {
+  var t = ev.target.closest ? ev.target.closest('[data-act],[data-copy],[data-ov-clear]') : null;
+  if (!t || (ev.target.closest('a[href]') && !ev.target.closest('a[data-act]'))) return;
+  if (ev.target.closest('form') && t.tagName === 'ARTICLE') return;
+  if (t.hasAttribute('data-copy')) { copyText(t.getAttribute('data-copy'), 'Copied. Type or paste it in the chat.'); return; }
+  if (t.hasAttribute('data-ov-clear')) { saveScore(t.getAttribute('data-ov-clear'), null); return; }
+  var a = t.getAttribute('data-act'), i = a.indexOf(':'), k = i < 0 ? a : a.slice(0, i), v = i < 0 ? '' : a.slice(i + 1);
+  if (k === 'card') { S.card = S.card === v ? '' : v; S.row = ''; S.ev = false; S.fold = ''; act(); }
+  else if (k === 'row') { S.row = S.row === v ? '' : v; S.ev = false; act(); }
+  else if (k === 'ev') { S.ev = !S.ev; act(); }
+  else if (k === 'fold') { S.fold = S.fold === v ? '' : v; act(); }
+  else if (k === 'jump') { ev.preventDefault(); var el = document.getElementById(v); if (el) el.scrollIntoView({ block: 'start' }); }
+  else if (k === 'reset-weights') { changeWeights({ reset: true }); compute(); paint(); }
+  else if (k === 'copy-mine') {
+    copyText(JSON.stringify({ weights: { pillars: mine.W.pillars, cats: mine.W.cats }, scores: Object.keys(mine.OV).map(function (id) { return { id: id, quality: has(mine.OV[id].quality) ? mine.OV[id].quality : null, note: mine.OV[id].note || '' }; }), notes: Object.keys(mine.notes).filter(function (id) { return mine.notes[id].note; }).map(function (id) { return { id: id, note: mine.notes[id].note }; }), at: new Date().toISOString() }), 'Copied. Paste it to the conductor.');
+  }
+});
+document.addEventListener('change', function (ev) {
+  var t = ev.target, k = t.getAttribute && t.getAttribute('data-set');
+  if (k && k !== 'q') { S[k] = k === 'a' || k === 'b' ? Number(t.value) : t.value; if (k === 'a' && S.b < 0) S.b = C.now; if (k === 'b' && S.a < 0) S.a = Math.max(0, C.prev); act(); return; }
+  var cw = t.getAttribute && t.getAttribute('data-cw'), w = t.getAttribute && t.getAttribute('data-w');
+  if (cw || w) { var n = Math.max(0, Math.min(40, Number(t.value) || 0)); var delta = { pillars: {}, cats: {} }; if (cw) delta.cats[cw] = n; else delta.pillars[w] = n; changeWeights(delta); t.blur(); compute(); paint(); }
+});
+document.addEventListener('input', function (ev) {
+  var t = ev.target;
+  if (t.id === 'find') { S.q = t.value; S.card = ''; S.row = ''; S.ev = false; var c = document.getElementById('cards'); if (c) c.innerHTML = cardsHtml(C, S); address(); return; }
+  var w = t.getAttribute && t.getAttribute('data-w');
+  if (w) { var e = view.querySelector('[data-wv="' + w + '"]'); if (e) e.textContent = '\u00d7' + t.value; }
+});
+document.addEventListener('submit', function (ev) {
+  var f = ev.target; ev.preventDefault();
+  if (f.hasAttribute('data-ov')) {
+    var n = f.elements.q.value.trim(), note = f.elements.note.value.trim();
+    var val = n === '' || !isFinite(Number(n)) ? null : Math.max(0, Math.min(100, Number(n)));
+    if (document.activeElement) document.activeElement.blur();
+    saveScore(f.getAttribute('data-ov'), val === null && !note ? null : { quality: val, note: note });
+  } else if (f.hasAttribute('data-note')) { if (document.activeElement) document.activeElement.blur(); saveNote(f.getAttribute('data-note'), f.elements.note.value.trim().slice(0, 300)); }
+});
+document.addEventListener('focusout', function () { if (later) setTimeout(function () { if (later) refresh(); }, 0); });
+window.addEventListener('hashchange', function () {
+  if ('#' + (hashOf(S) || 'game') === location.hash) return;
+  var was = S.view + '/' + S.area;
+  S = parseHash(location.hash, IDS);
+  paint(S.card ? 'card' : was !== S.view + '/' + S.area ? 'top' : undefined);
+});
+
+compute(); paint(S.card ? 'card' : undefined);
+function noStore() { coming = false; waiting = {}; wWait = null; ovWait = {}; }   /* all of it is already kept in this browser */
+if (coming) rt.use('db').then(function (store) {
+  if (!store) { noStore(); return; }
+  db = store;
+  /* A score is one document a row, so the ones typed before the handle go out at once. */
+  Object.keys(ovWait).forEach(function (id) { var x = ovWait[id]; writeScore(id, has(x.quality) || x.note ? x : null); });
+  ovWait = {};
+  db.doc(STORES.weightsDoc).onSnapshot(function (s) {
+    var d = s && s.exists ? s.data() : null;
+    storeW = d ? { pillars: d.pillars || {}, cats: d.cats || {}, reset: d.reset === true } : null; weightsRead = true;
+    if (wWait) { merge(); wWait = null; keepLocal(); writeWeights(); }
+    refresh();
+  }, function () {});
+  db.collection(STORES.scoresCollection).onSnapshot(function (snap) {
+    var o = {}; snap.docs.forEach(function (doc) { var x = doc.data(); if (x && x.id) o[x.id] = { quality: has(x.quality) ? x.quality : null, note: x.note || '' }; });
+    storeOV = o;
+    Object.keys(sent).forEach(function (id) { var a = o[id] || { quality: null, note: '' }; if (a.quality === sent[id].quality && a.note === (sent[id].note || '')) delete sent[id]; });
+    refresh();
+  }, function () {});
+  db.doc(SIGN_DOC).onSnapshot(function (s) {
+    storeSign = s && s.exists ? s.data() : null; signRead = true;
+    var ids = Object.keys(waiting);
+    if (ids.length) { ids.forEach(function (id) { storeSign = withNote(signBase(), id, waiting[id], new Date().toISOString()); }); waiting = {}; writeSign(); }
+    refresh();
+  }, function () {});
+}, noStore);
+
+})();
+</script>
+<style id="frames">
+
+</style>

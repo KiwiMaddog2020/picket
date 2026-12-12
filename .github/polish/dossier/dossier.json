@@ -1,0 +1,1484 @@
+{
+ "schema": 3,
+ "game": "picket",
+ "title": "Picket",
+ "eyebrow": "Polish dossier",
+ "updated": "2026-12-12T04:05Z",
+ "boards": [],
+ "review": {
+  "snapshots": [
+   {
+    "id": "review-1",
+    "date": "2026-12-12",
+    "label": "Polish round 0",
+    "sha": "c22f70fd9e37b124e5e5a7afb4e0b90b6ce67fa3",
+    "judges": "Polish rater",
+    "src": ".github/polish/POLISH_2026-12-12_picket.md"
+   }
+  ],
+  "weights": {
+   "pillars": {
+    "docs": 21,
+    "safety": 26,
+    "eng": 14,
+    "test": 12,
+    "ops": 16,
+    "showcase": 14
+   },
+   "cats": {
+    "docs.readme": 5,
+    "docs.claims": 5,
+    "docs.setup": 3,
+    "docs.architecture": 4,
+    "docs.site": 3,
+    "docs.repo-meta": 1,
+    "safety.tiering": 5,
+    "safety.dry-run": 5,
+    "safety.redaction": 5,
+    "safety.automerge": 4,
+    "safety.drafting": 4,
+    "safety.ci-hardening": 3,
+    "eng.structure": 4,
+    "eng.resilience": 3,
+    "eng.lint": 3,
+    "eng.cli": 2,
+    "eng.shell": 2,
+    "test.unit": 5,
+    "test.safety-tests": 4,
+    "test.ci-tests": 3,
+    "ops.first-run": 5,
+    "ops.schedule": 3,
+    "ops.config": 3,
+    "ops.notify": 2,
+    "ops.cost": 3,
+    "showcase.story": 5,
+    "showcase.evidence": 4,
+    "showcase.license": 2,
+    "showcase.hygiene": 3
+   },
+   "why": {
+    "docs": "A cold reviewer must learn what Picket does, and trust what it says, in two minutes.",
+    "safety": "The project's whole claim is that it only acts alone where that is safe.",
+    "eng": "A reviewer reads the code to judge how Kevin builds.",
+    "test": "Safety claims are only as good as the tests that pin them.",
+    "ops": "Picket is a bot; it has to run unattended and recover.",
+    "showcase": "The bar: a hiring reviewer at an AI lab opens this cold from the portfolio."
+   }
+  },
+  "pillars": [
+   {
+    "id": "docs",
+    "name": "Documentation",
+    "summary": "",
+    "gaps": [],
+    "categories": [
+     {
+      "id": "docs.readme",
+      "name": "README first screen",
+      "planned": "What, why, all three passes, how to run, one real example, status and known gaps, all on the first screen.",
+      "events": [
+       {
+        "id": "r0001",
+        "type": "review",
+        "t": "2026-12-12T04:05Z",
+        "snap": "review-1",
+        "judge": "Polish rater, round 0",
+        "model": "Claude",
+        "quality": 65,
+        "vision": 25,
+        "why": "Polish craft 7.0, fit 6.0, weight 5. One-line pitch (README.md:3-5), a tier table (README.md:21-25), a quickstart (README.md:30-58) and test commands (README.md:88-93). It does not mention the deep-audit sprint (bin/audit-sprint.sh), model-drafted fixes (picket/fix_proposer.py) or the orphan-alert pass (bin/run-once.sh:57-62), and has no status line. It says Python 3.11+ (README.md:86) while ruff targets py39 (pyproject.toml:7). Serves the tiered-autonomy pitch, but hides the most AI-relevant layer from the reviewer the portfolio is aimed at.",
+        "next": "After PR #6 lands: add all-passes, status and arch-link to README.md.",
+        "confidence": "high",
+        "evidence": [
+         "README.md:21",
+         "README.md:86",
+         "bin/audit-sprint.sh",
+         "picket/fix_proposer.py:1",
+         "pyproject.toml:7"
+        ],
+        "v1": {
+         "what-why": true,
+         "all-passes": false,
+         "status": false,
+         "arch-link": false
+        },
+        "src": ".github/polish/POLISH_2026-12-12_picket.md"
+       }
+      ],
+      "rubric": {
+       "v1": [
+        {
+         "id": "what-why",
+         "text": "First lines say what Picket is and why"
+        },
+        {
+         "id": "all-passes",
+         "text": "Names every pass: diff scan, auto-merge, orphan alerts, deep-audit sprint"
+        },
+        {
+         "id": "status",
+         "text": "A status line with known gaps"
+        },
+        {
+         "id": "arch-link",
+         "text": "Links the architecture doc and the worked example"
+        }
+       ],
+       "craft": [],
+       "own": []
+      }
+     },
+     {
+      "id": "docs.claims",
+      "name": "Claims match the code",
+      "planned": "Every claim in README and the overview site is true of the code at HEAD, or worded to match it.",
+      "events": [
+       {
+        "id": "r0002",
+        "type": "review",
+        "t": "2026-12-12T04:05Z",
+        "snap": "review-1",
+        "judge": "Polish rater, round 0",
+        "model": "Claude",
+        "quality": 53,
+        "vision": 0,
+        "why": "Polish craft 5.5, fit 5.0, weight 5. README.md:77-80 says the add-on 'enables auto-merge', but automerge.py:209-216 squash-merges directly. README.md:67-68 says nothing leaves your GitHub, but the audit sprint sends file content to the claude CLI (fix_proposer.py:130) and alerts go to Telegram or ntfy (apply.py:74-99). README.md:47-51 promises a working dry run, but on a fresh install the diff scan skips every repo (delta.py:45-47). Each mismatch weakens the 'safe by design' message the project is built on.",
+        "next": "After PR #6: fix merge-wording and data-flow in README.md; quickstart-true needs the first-run fix.",
+        "confidence": "high",
+        "evidence": [
+         "README.md:67",
+         "README.md:77",
+         "picket/automerge.py:209",
+         "picket/fix_proposer.py:130",
+         "picket/delta.py:45"
+        ],
+        "v1": {
+         "merge-wording": false,
+         "data-flow": false,
+         "quickstart-true": false
+        },
+        "src": ".github/polish/POLISH_2026-12-12_picket.md"
+       }
+      ],
+      "rubric": {
+       "v1": [
+        {
+         "id": "merge-wording",
+         "text": "Auto-merge wording matches the direct squash-merge"
+        },
+        {
+         "id": "data-flow",
+         "text": "Says what leaves GitHub: model calls in the audit sprint, Telegram and ntfy pings"
+        },
+        {
+         "id": "quickstart-true",
+         "text": "The quickstart dry run scans diffs on a fresh install, or says it does not"
+        }
+       ],
+       "craft": [],
+       "own": []
+      }
+     },
+     {
+      "id": "docs.setup",
+      "name": "SETUP guide",
+      "planned": "App setup plus every other prerequisite, and a pointer to the architecture doc.",
+      "events": [
+       {
+        "id": "r0003",
+        "type": "review",
+        "t": "2026-12-12T04:05Z",
+        "snap": "review-1",
+        "judge": "Polish rater, round 0",
+        "model": "Claude",
+        "quality": 75,
+        "vision": 33,
+        "why": "Polish craft 8.0, fit 7.0, weight 3. Exact least-privilege permission table (SETUP.md:16-24), an explicit no-Administration rule (SETUP.md:26-27) and safe key storage with chmod (SETUP.md:42-47). Covers the App well; does not say the audit sprint also needs the claude CLI, and does not point to how the passes fit together.",
+        "next": "Add arch-link and model-cli to SETUP.md.",
+        "confidence": "high",
+        "evidence": [
+         "SETUP.md:16",
+         "SETUP.md:42"
+        ],
+        "v1": {
+         "perms": true,
+         "model-cli": false,
+         "arch-link": false
+        },
+        "src": ".github/polish/POLISH_2026-12-12_picket.md"
+       }
+      ],
+      "rubric": {
+       "v1": [
+        {
+         "id": "perms",
+         "text": "Least-privilege permission table"
+        },
+        {
+         "id": "model-cli",
+         "text": "Names the claude CLI as a prerequisite of the audit sprint"
+        },
+        {
+         "id": "arch-link",
+         "text": "Links the architecture doc"
+        }
+       ],
+       "craft": [],
+       "own": []
+      }
+     },
+     {
+      "id": "docs.architecture",
+      "name": "Architecture doc",
+      "planned": "One page: the passes, the data flow, every safety gate with its file, the state files, and known gaps.",
+      "events": [
+       {
+        "id": "r0004",
+        "type": "review",
+        "t": "2026-12-12T04:05Z",
+        "snap": "review-1",
+        "judge": "Polish rater, round 0",
+        "model": "Claude",
+        "quality": 35,
+        "vision": 0,
+        "why": "Polish craft 3.5, fit 3.5, weight 4. No architecture doc exists. The design lives only in module docstrings (picket/audit_ledger.py:1-11, picket/fix_proposer.py:1-19, picket/automerge.py:1-19), and five modules have none (picket/tiers.py, picket/review.py, picket/delta.py). The tiered-autonomy design is the point of the project and is not written down in one place.",
+        "next": "Write ARCHITECTURE.md (arch-doc, gates, known-gaps).",
+        "confidence": "high",
+        "evidence": [
+         "picket/audit_ledger.py:1",
+         "picket/automerge.py:1",
+         "picket/tiers.py:1"
+        ],
+        "v1": {
+         "arch-doc": false,
+         "gates": false,
+         "known-gaps": false
+        },
+        "src": ".github/polish/POLISH_2026-12-12_picket.md"
+       }
+      ],
+      "rubric": {
+       "v1": [
+        {
+         "id": "arch-doc",
+         "text": "ARCHITECTURE.md exists and maps every module"
+        },
+        {
+         "id": "gates",
+         "text": "Lists every write gate with file and line"
+        },
+        {
+         "id": "known-gaps",
+         "text": "States the known gaps honestly"
+        }
+       ],
+       "craft": [],
+       "own": []
+      }
+     },
+     {
+      "id": "docs.site",
+      "name": "Overview site",
+      "planned": "Same story as the README, all passes named, checked in a browser on phone and desktop.",
+      "events": [
+       {
+        "id": "r0005",
+        "type": "review",
+        "t": "2026-12-12T04:05Z",
+        "snap": "review-1",
+        "judge": "Polish rater, round 0",
+        "model": "Claude",
+        "quality": 70,
+        "vision": 50,
+        "why": "Polish craft 7.5, fit 6.5, weight 3. Single static page with reduced-motion support (docs/index.html:153) and mobile breakpoints (docs/index.html:50, docs/index.html:110); local assets resolve (docs/favicon.svg). Read as code only; not rendered in a browser in this pass. Matches the README, so it carries the same gaps: no audit sprint, no model drafting.",
+        "next": "Add all-passes to docs/index.html after the README settles; render-check it.",
+        "confidence": "medium",
+        "evidence": [
+         "docs/index.html:153",
+         "docs/index.html:50",
+         "docs/favicon.svg"
+        ],
+        "v1": {
+         "matches-readme": true,
+         "all-passes": false
+        },
+        "checks": {
+         "local-links": "pass"
+        },
+        "src": ".github/polish/POLISH_2026-12-12_picket.md"
+       }
+      ],
+      "rubric": {
+       "v1": [
+        {
+         "id": "matches-readme",
+         "text": "Says the same things as the README"
+        },
+        {
+         "id": "all-passes",
+         "text": "Names the deep-audit sprint and model drafting"
+        }
+       ],
+       "craft": [],
+       "own": [
+        {
+         "id": "local-links",
+         "text": "Every local asset link resolves",
+         "how": "code"
+        }
+       ]
+      }
+     },
+     {
+      "id": "docs.repo-meta",
+      "name": "Repo metadata",
+      "planned": "Homepage set to the overview site; a few topics.",
+      "events": [
+       {
+        "id": "r0006",
+        "type": "review",
+        "t": "2026-12-12T04:05Z",
+        "snap": "review-1",
+        "judge": "Polish rater, round 0",
+        "model": "Claude",
+        "quality": 50,
+        "vision": 0,
+        "why": "Polish craft 5.0, fit 5.0, weight 1. Description is set, but the repo has no homepage field and no topics (GitHub API, read 2026-12-12), while the README links the site (README.md:7). A reviewer on the GitHub page does not see the site link in the sidebar.",
+        "next": "Owner setting: set homepage and topics.",
+        "confidence": "high",
+        "evidence": [
+         "README.md:7"
+        ],
+        "v1": {
+         "homepage": false
+        },
+        "src": ".github/polish/POLISH_2026-12-12_picket.md"
+       }
+      ],
+      "rubric": {
+       "v1": [
+        {
+         "id": "homepage",
+         "text": "Homepage field points at the overview site"
+        }
+       ],
+       "craft": [],
+       "own": []
+      }
+     }
+    ]
+   },
+   {
+    "id": "safety",
+    "name": "Safety model and tiered autonomy",
+    "summary": "",
+    "gaps": [],
+    "categories": [
+     {
+      "id": "safety.tiering",
+      "name": "Tier classification",
+      "planned": "Same rules, each documented beside the code, with a table test over edge paths.",
+      "events": [
+       {
+        "id": "r0017",
+        "type": "review",
+        "t": "2026-12-12T04:05Z",
+        "snap": "review-1",
+        "judge": "Polish rater, round 0",
+        "model": "Claude",
+        "quality": 83,
+        "vision": 67,
+        "why": "Polish craft 8.0, fit 8.5, weight 5. classify_finding checks secrets first, then auth/payment, then dependencies, and defaults to review (picket/tiers.py:99-141). Path markers match substrings (picket/tiers.py:81-85), so 'author' reads as auth: over-escalation, the safe direction. No docstrings on the rules. Six tests (tests/test_tiers.py). Implements the three-tier promise exactly; ambiguous input lands in tier 2.",
+        "next": "Add rules-documented (docstrings in picket/tiers.py).",
+        "confidence": "high",
+        "evidence": [
+         "picket/tiers.py:99",
+         "picket/tiers.py:81",
+         "tests/test_tiers.py:30"
+        ],
+        "v1": {
+         "order": true,
+         "default-review": true,
+         "rules-documented": false
+        },
+        "src": ".github/polish/POLISH_2026-12-12_picket.md"
+       }
+      ],
+      "rubric": {
+       "v1": [
+        {
+         "id": "order",
+         "text": "Secret before auth/payment before dependency"
+        },
+        {
+         "id": "default-review",
+         "text": "Unknown findings default to tier 2"
+        },
+        {
+         "id": "rules-documented",
+         "text": "Each rule explained beside the code"
+        }
+       ],
+       "craft": [],
+       "own": []
+      }
+     },
+     {
+      "id": "safety.dry-run",
+      "name": "Dry-run default and live gates",
+      "planned": "Every pass gated the same way, with one test that runs the scan pipeline in dry-run and sees zero write commands.",
+      "events": [
+       {
+        "id": "r0018",
+        "type": "review",
+        "t": "2026-12-12T04:05Z",
+        "snap": "review-1",
+        "judge": "Polish rater, round 0",
+        "model": "Claude",
+        "quality": 88,
+        "vision": 67,
+        "why": "Polish craft 8.5, fit 9.0, weight 5. A write needs --live, --execute and an allowlisted repo (picket/apply.py:142-143, picket/apply.py:330-331); the allowlist ships empty (config/live_allowlist.txt); checkpoints are written only on live runs (picket/apply.py:311); the audit sprint is shadow by default (picket/fix_proposer.py:204). Tested (tests/test_apply_and_escalate.py:46). Exactly the 'dry-run safe' promise in README.md:27-28.",
+        "next": "Add pipeline-dry-test.",
+        "confidence": "high",
+        "evidence": [
+         "picket/apply.py:142",
+         "picket/apply.py:311",
+         "config/live_allowlist.txt",
+         "tests/test_apply_and_escalate.py:46"
+        ],
+        "v1": {
+         "default-dry": true,
+         "allowlist-empty": true,
+         "pipeline-dry-test": false
+        },
+        "checks": {
+         "three-gates": "pass"
+        },
+        "src": ".github/polish/POLISH_2026-12-12_picket.md"
+       }
+      ],
+      "rubric": {
+       "v1": [
+        {
+         "id": "default-dry",
+         "text": "Every CLI defaults to dry-run or shadow"
+        },
+        {
+         "id": "allowlist-empty",
+         "text": "The allowlist ships empty"
+        },
+        {
+         "id": "pipeline-dry-test",
+         "text": "A test runs review then apply in dry-run and records no runner call"
+        }
+       ],
+       "craft": [],
+       "own": [
+        {
+         "id": "three-gates",
+         "text": "live, execute and allowlist are all required",
+         "how": "code"
+        }
+       ]
+      }
+     },
+     {
+      "id": "safety.redaction",
+      "name": "Secret redaction",
+      "planned": "Masking at every exit (ledger, digest, logs) with a test per exit.",
+      "events": [
+       {
+        "id": "r0019",
+        "type": "review",
+        "t": "2026-12-12T04:05Z",
+        "snap": "review-1",
+        "judge": "Polish rater, round 0",
+        "model": "Claude",
+        "quality": 83,
+        "vision": 67,
+        "why": "Polish craft 8.0, fit 8.5, weight 5. Values are masked at the source and key names kept (picket/redact.py:21-35, picket/sec_scan.py:143); the deep sweep redacts too (picket/auditors.py); CI does not upload state/ (.github/workflows/picket.yml:49-53). Eight tests (tests/test_redact.py, tests/test_sec_scan_redaction.py). Keeps alerts actionable without exposing the value, which is the stated aim.",
+        "next": "Add per-exit-tests.",
+        "confidence": "high",
+        "evidence": [
+         "picket/redact.py:21",
+         "picket/sec_scan.py:143",
+         ".github/workflows/picket.yml:49",
+         "tests/test_sec_scan_redaction.py:39"
+        ],
+        "v1": {
+         "mask-at-source": true,
+         "no-artifact": true,
+         "per-exit-tests": false
+        },
+        "src": ".github/polish/POLISH_2026-12-12_picket.md"
+       }
+      ],
+      "rubric": {
+       "v1": [
+        {
+         "id": "mask-at-source",
+         "text": "Evidence is masked where the finding is made"
+        },
+        {
+         "id": "no-artifact",
+         "text": "CI never publishes state/"
+        },
+        {
+         "id": "per-exit-tests",
+         "text": "A test per exit (ledger, digest, notification)"
+        }
+       ],
+       "craft": [],
+       "own": []
+      }
+     },
+     {
+      "id": "safety.automerge",
+      "name": "Trusted-author auto-merge",
+      "planned": "Fail-closed on every unknown input, each case pinned by a test.",
+      "events": [
+       {
+        "id": "r0020",
+        "type": "review",
+        "t": "2026-12-12T04:05Z",
+        "snap": "review-1",
+        "judge": "Polish rater, round 0",
+        "model": "Claude",
+        "quality": 75,
+        "vision": 50,
+        "why": "Polish craft 7.5, fit 7.5, weight 4. evaluate_pr is a pure function that lists every reason to skip (picket/automerge.py:93-117); eighteen tests (tests/test_automerge.py:35-238). A security item is held for the owner. Matches the 'only when green, not a fork, no sensitive path' rule; the held item keeps it from full marks.",
+        "next": "Owner decides on owner-item (details in the worker report).",
+        "confidence": "medium",
+        "evidence": [
+         "picket/automerge.py:93",
+         "tests/test_automerge.py:47"
+        ],
+        "v1": {
+         "pure-decision": true,
+         "owner-item": false
+        },
+        "src": ".github/polish/POLISH_2026-12-12_picket.md"
+       }
+      ],
+      "rubric": {
+       "v1": [
+        {
+         "id": "pure-decision",
+         "text": "The merge decision is a pure, tested function"
+        },
+        {
+         "id": "owner-item",
+         "text": "The held security item is resolved"
+        }
+       ],
+       "craft": [],
+       "own": []
+      }
+     },
+     {
+      "id": "safety.drafting",
+      "name": "Model-drafted fix safety",
+      "planned": "Deterministic gates before any model review; repo text treated as data; every gate tested.",
+      "events": [
+       {
+        "id": "r0021",
+        "type": "review",
+        "t": "2026-12-12T04:05Z",
+        "snap": "review-1",
+        "judge": "Polish rater, round 0",
+        "model": "Claude",
+        "quality": 63,
+        "vision": 67,
+        "why": "Polish craft 6.0, fit 6.5, weight 4. Shadow by default (picket/fix_proposer.py:204); a second model call must PASS, else the finding escalates (picket/fix_proposer.py:229-233); tested (tests/test_fix_proposer.py:119). On main there is no git apply check or file-scope check before the review; open PR #6 adds both. A further security item is held for the owner. Fits 'only asks you about the rest', but the hard gates are not yet on main.",
+        "next": "Land PR #6 (hard-gates); then re-rate.",
+        "confidence": "medium",
+        "evidence": [
+         "picket/fix_proposer.py:204",
+         "picket/fix_proposer.py:229",
+         "tests/test_fix_proposer.py:119"
+        ],
+        "v1": {
+         "shadow-default": true,
+         "fallback": true,
+         "hard-gates": false
+        },
+        "src": ".github/polish/POLISH_2026-12-12_picket.md"
+       }
+      ],
+      "rubric": {
+       "v1": [
+        {
+         "id": "shadow-default",
+         "text": "Shadow by default"
+        },
+        {
+         "id": "fallback",
+         "text": "Any failed check escalates instead of opening a PR"
+        },
+        {
+         "id": "hard-gates",
+         "text": "apply-check and file-scope check before review"
+        }
+       ],
+       "craft": [],
+       "own": []
+      }
+     },
+     {
+      "id": "safety.ci-hardening",
+      "name": "Workflow permissions",
+      "planned": "Least privilege everywhere, actions pinned by commit, held item resolved.",
+      "events": [
+       {
+        "id": "r0022",
+        "type": "review",
+        "t": "2026-12-12T04:05Z",
+        "snap": "review-1",
+        "judge": "Polish rater, round 0",
+        "model": "Claude",
+        "quality": 73,
+        "vision": 33,
+        "why": "Polish craft 7.0, fit 7.5, weight 3. test.yml and picket.yml are read-only (.github/workflows/test.yml:8-9, .github/workflows/picket.yml:16-17); auto-merge.yml runs on pull_request_target without checking out PR code and only for dependabot (.github/workflows/auto-merge.yml:16). Actions are pinned by tag, not commit. A security item is held for the owner. Mostly least-privilege, which matches the project's own advice.",
+        "next": "After dependabot PRs #3-#5: sha-pin and owner-item.",
+        "confidence": "medium",
+        "evidence": [
+         ".github/workflows/test.yml:8",
+         ".github/workflows/auto-merge.yml:16"
+        ],
+        "v1": {
+         "least-perm": true,
+         "sha-pin": false,
+         "owner-item": false
+        },
+        "src": ".github/polish/POLISH_2026-12-12_picket.md"
+       }
+      ],
+      "rubric": {
+       "v1": [
+        {
+         "id": "least-perm",
+         "text": "Each workflow declares minimal permissions"
+        },
+        {
+         "id": "sha-pin",
+         "text": "Third-party actions pinned by commit"
+        },
+        {
+         "id": "owner-item",
+         "text": "The held security item is resolved"
+        }
+       ],
+       "craft": [],
+       "own": []
+      }
+     }
+    ]
+   },
+   {
+    "id": "eng",
+    "name": "Engineering craft",
+    "summary": "",
+    "gaps": [],
+    "categories": [
+     {
+      "id": "eng.structure",
+      "name": "Module structure",
+      "planned": "Same structure, every module opens with a docstring saying its job.",
+      "events": [
+       {
+        "id": "r0007",
+        "type": "review",
+        "t": "2026-12-12T04:05Z",
+        "snap": "review-1",
+        "judge": "Polish rater, round 0",
+        "model": "Claude",
+        "quality": 80,
+        "vision": 50,
+        "why": "Polish craft 8.0, fit 8.0, weight 4. Fifteen modules with one job each; a Runner protocol makes every shell-out injectable (picket/apply.py:22-49), which is why the tests need no network. tiers, review, delta, checkpoints and prefilter have no module docstring (picket/tiers.py:1). The seams follow the passes, so each tier rule can be read alone.",
+        "next": "Add module-docs.",
+        "confidence": "high",
+        "evidence": [
+         "picket/apply.py:22",
+         "picket/tiers.py:1"
+        ],
+        "v1": {
+         "injectable": true,
+         "module-docs": false
+        },
+        "src": ".github/polish/POLISH_2026-12-12_picket.md"
+       }
+      ],
+      "rubric": {
+       "v1": [
+        {
+         "id": "injectable",
+         "text": "External commands go through an injectable runner"
+        },
+        {
+         "id": "module-docs",
+         "text": "Every module has a docstring"
+        }
+       ],
+       "craft": [],
+       "own": []
+      }
+     },
+     {
+      "id": "eng.resilience",
+      "name": "Error handling",
+      "planned": "Isolated failures, each skip with its reason, summarised at the end.",
+      "events": [
+       {
+        "id": "r0008",
+        "type": "review",
+        "t": "2026-12-12T04:05Z",
+        "snap": "review-1",
+        "judge": "Polish rater, round 0",
+        "model": "Claude",
+        "quality": 78,
+        "vision": 50,
+        "why": "Polish craft 7.5, fit 8.0, weight 3. One bad repo is skipped with a warning (picket/prefilter.py:208-216); an unreadable alert endpoint counts as none, with a warning (picket/prefilter.py:157-166); one failed merge does not stop the rest (picket/automerge.py:215-220). But bin/run-once.sh:28 prints only '(skipped <repo>)' and hides the reason. Keeps the 'quiet helper' running across a whole account.",
+        "next": "Add skip-reason in bin/run-once.sh.",
+        "confidence": "high",
+        "evidence": [
+         "picket/prefilter.py:208",
+         "picket/automerge.py:215",
+         "bin/run-once.sh:28"
+        ],
+        "v1": {
+         "isolation": true,
+         "skip-reason": false
+        },
+        "src": ".github/polish/POLISH_2026-12-12_picket.md"
+       }
+      ],
+      "rubric": {
+       "v1": [
+        {
+         "id": "isolation",
+         "text": "One repo's failure never stops the sweep"
+        },
+        {
+         "id": "skip-reason",
+         "text": "Every skip says why"
+        }
+       ],
+       "craft": [],
+       "own": []
+      }
+     },
+     {
+      "id": "eng.lint",
+      "name": "Lint, format and versions",
+      "planned": "One Python floor everywhere, format-clean, lint-clean.",
+      "events": [
+       {
+        "id": "r0009",
+        "type": "review",
+        "t": "2026-12-12T04:05Z",
+        "snap": "review-1",
+        "judge": "Polish rater, round 0",
+        "model": "Claude",
+        "quality": 68,
+        "vision": 33,
+        "why": "Polish craft 7.0, fit 6.5, weight 3. ruff check passes with E, F, I, UP, B, SIM (pyproject.toml:10-11). ruff format would change 13 of 34 files. ruff targets py39 (pyproject.toml:7), CI runs 3.12, README says 3.11+. No type checker. Clean lint, but the version story is three different numbers.",
+        "next": "After PR #6 (it touches fix_proposer.py): format-clean and one-version.",
+        "confidence": "high",
+        "evidence": [
+         "pyproject.toml:7",
+         "pyproject.toml:11",
+         "README.md:86"
+        ],
+        "v1": {
+         "lint-clean": true,
+         "format-clean": false,
+         "one-version": false
+        },
+        "src": ".github/polish/POLISH_2026-12-12_picket.md"
+       }
+      ],
+      "rubric": {
+       "v1": [
+        {
+         "id": "lint-clean",
+         "text": "ruff check passes"
+        },
+        {
+         "id": "format-clean",
+         "text": "ruff format --check passes"
+        },
+        {
+         "id": "one-version",
+         "text": "One Python floor in pyproject, CI and README"
+        }
+       ],
+       "craft": [],
+       "own": []
+      }
+     },
+     {
+      "id": "eng.cli",
+      "name": "CLI ergonomics",
+      "planned": "Every flag does something and has help text.",
+      "events": [
+       {
+        "id": "r0010",
+        "type": "review",
+        "t": "2026-12-12T04:05Z",
+        "snap": "review-1",
+        "judge": "Polish rater, round 0",
+        "model": "Claude",
+        "quality": 68,
+        "vision": 0,
+        "why": "Polish craft 6.5, fit 7.0, weight 2. argparse throughout, but several flags do nothing: --json and --dry-run in picket/review.py:240-241, --dry-run in picket/delta.py:80 and picket/prefilter.py:229. Most flags have no help text (picket/apply.py:322-336). Works for the wrapper scripts; a user reading --help learns little.",
+        "next": "Add help-text; document or drop no-noop flags.",
+        "confidence": "high",
+        "evidence": [
+         "picket/review.py:240",
+         "picket/apply.py:322"
+        ],
+        "v1": {
+         "help-text": false,
+         "no-noop": false
+        },
+        "src": ".github/polish/POLISH_2026-12-12_picket.md"
+       }
+      ],
+      "rubric": {
+       "v1": [
+        {
+         "id": "help-text",
+         "text": "Every flag has help text"
+        },
+        {
+         "id": "no-noop",
+         "text": "No flag is a no-op, or it says it is"
+        }
+       ],
+       "craft": [],
+       "own": []
+      }
+     },
+     {
+      "id": "eng.shell",
+      "name": "Shell scripts",
+      "planned": "Same, with shellcheck clean in CI.",
+      "events": [
+       {
+        "id": "r0011",
+        "type": "review",
+        "t": "2026-12-12T04:05Z",
+        "snap": "review-1",
+        "judge": "Polish rater, round 0",
+        "model": "Claude",
+        "quality": 80,
+        "vision": 50,
+        "why": "Polish craft 8.0, fit 8.0, weight 2. All five use set -euo pipefail; bash 3.2 empty-array guard (bin/changed_repos.sh:68-73); bash -n passes on all five. No shellcheck in CI. Portable to the macOS default bash the project targets.",
+        "next": "After the dependabot workflow PRs: shellcheck-ci.",
+        "confidence": "high",
+        "evidence": [
+         "bin/changed_repos.sh:68",
+         "bin/run-once.sh:10"
+        ],
+        "v1": {
+         "strict-mode": true,
+         "shellcheck-ci": false
+        },
+        "src": ".github/polish/POLISH_2026-12-12_picket.md"
+       }
+      ],
+      "rubric": {
+       "v1": [
+        {
+         "id": "strict-mode",
+         "text": "Every script uses strict mode"
+        },
+        {
+         "id": "shellcheck-ci",
+         "text": "shellcheck runs in CI"
+        }
+       ],
+       "craft": [],
+       "own": []
+      }
+     }
+    ]
+   },
+   {
+    "id": "test",
+    "name": "Testing and verification",
+    "summary": "",
+    "gaps": [],
+    "categories": [
+     {
+      "id": "test.unit",
+      "name": "Unit test suite",
+      "planned": "Every module tested, plumbing included, still offline and fast.",
+      "events": [
+       {
+        "id": "r0027",
+        "type": "review",
+        "t": "2026-12-12T04:05Z",
+        "snap": "review-1",
+        "judge": "Polish rater, round 0",
+        "model": "Claude",
+        "quality": 75,
+        "vision": 33,
+        "why": "Polish craft 7.5, fit 7.5, weight 5. 96 tests pass in 0.42 s with no network (python3 -m pytest -q at c22f70f), using fake runners (tests/test_apply_and_escalate.py). picket/delta.py and bin/gh_app_token.py have no tests. Covers the decision logic well; the plumbing that feeds it is untested.",
+        "next": "Add delta-tested now; token-tested next.",
+        "confidence": "high",
+        "evidence": [
+         "tests/test_apply_and_escalate.py",
+         "picket/delta.py",
+         "bin/gh_app_token.py"
+        ],
+        "v1": {
+         "suite-green": true,
+         "delta-tested": false,
+         "token-tested": false
+        },
+        "src": ".github/polish/POLISH_2026-12-12_picket.md"
+       }
+      ],
+      "rubric": {
+       "v1": [
+        {
+         "id": "suite-green",
+         "text": "The suite passes offline"
+        },
+        {
+         "id": "delta-tested",
+         "text": "picket/delta.py has tests"
+        },
+        {
+         "id": "token-tested",
+         "text": "bin/gh_app_token.py has tests"
+        }
+       ],
+       "craft": [],
+       "own": []
+      }
+     },
+     {
+      "id": "test.safety-tests",
+      "name": "Safety invariants pinned by tests",
+      "planned": "Each gate pinned, plus one pipeline test from diff to action.",
+      "events": [
+       {
+        "id": "r0028",
+        "type": "review",
+        "t": "2026-12-12T04:05Z",
+        "snap": "review-1",
+        "judge": "Polish rater, round 0",
+        "model": "Claude",
+        "quality": 83,
+        "vision": 50,
+        "why": "Polish craft 8.0, fit 8.5, weight 4. Secrets never write (tests/test_tiers.py:30, tests/test_apply_and_escalate.py:85), an empty allowlist blocks live writes (tests/test_apply_and_escalate.py:46), forks and sensitive paths never merge (tests/test_automerge.py:47, tests/test_automerge.py:65), ordinary code is not flagged as a secret (tests/test_sec_scan_redaction.py:64). Nothing runs review and apply together. Pins the tiered-autonomy promise gate by gate.",
+        "next": "Add pipeline-test.",
+        "confidence": "high",
+        "evidence": [
+         "tests/test_tiers.py:30",
+         "tests/test_apply_and_escalate.py:46",
+         "tests/test_automerge.py:65"
+        ],
+        "v1": {
+         "each-gate": true,
+         "pipeline-test": false
+        },
+        "src": ".github/polish/POLISH_2026-12-12_picket.md"
+       }
+      ],
+      "rubric": {
+       "v1": [
+        {
+         "id": "each-gate",
+         "text": "Each write gate has a test"
+        },
+        {
+         "id": "pipeline-test",
+         "text": "A test runs a diff through review and apply"
+        }
+       ],
+       "craft": [],
+       "own": []
+      }
+     },
+     {
+      "id": "test.ci-tests",
+      "name": "CI runs the checks",
+      "planned": "Lint all Python, test on the floor version and the newest.",
+      "events": [
+       {
+        "id": "r0029",
+        "type": "review",
+        "t": "2026-12-12T04:05Z",
+        "snap": "review-1",
+        "judge": "Polish rater, round 0",
+        "model": "Claude",
+        "quality": 73,
+        "vision": 33,
+        "why": "Polish craft 7.5, fit 7.0, weight 3. test.yml runs ruff and pytest on every PR (.github/workflows/test.yml:19-24), but lints only picket and tests, not bin (.github/workflows/test.yml:22), on one Python (3.12). Guards the code; not the scripts, and not the README's 3.11 floor.",
+        "next": "After the dependabot workflow PRs: lint-bin and matrix.",
+        "confidence": "high",
+        "evidence": [
+         ".github/workflows/test.yml:22"
+        ],
+        "v1": {
+         "runs-on-pr": true,
+         "lint-bin": false,
+         "matrix": false
+        },
+        "src": ".github/polish/POLISH_2026-12-12_picket.md"
+       }
+      ],
+      "rubric": {
+       "v1": [
+        {
+         "id": "runs-on-pr",
+         "text": "Tests and lint run on every PR"
+        },
+        {
+         "id": "lint-bin",
+         "text": "bin/ is linted in CI"
+        },
+        {
+         "id": "matrix",
+         "text": "Tests run on the floor Python version"
+        }
+       ],
+       "craft": [],
+       "own": []
+      }
+     }
+    ]
+   },
+   {
+    "id": "ops",
+    "name": "Operations",
+    "summary": "",
+    "gaps": [],
+    "categories": [
+     {
+      "id": "ops.first-run",
+      "name": "First run end to end",
+      "planned": "A fresh install seeds a baseline, clones what it needs, and the next run scans real diffs.",
+      "events": [
+       {
+        "id": "r0012",
+        "type": "review",
+        "t": "2026-12-12T04:05Z",
+        "snap": "review-1",
+        "judge": "Polish rater, round 0",
+        "model": "Claude",
+        "quality": 38,
+        "vision": 0,
+        "why": "Polish craft 4.0, fit 3.5, weight 5. A repo with no checkpoint is listed as new (picket/prefilter.py:78-79), then the delta step refuses it for having no last_sha (picket/delta.py:45-47) and expects a local clone under state/repos that no script creates (picket/delta.py:28-29). run-once prints '(skipped)' (bin/run-once.sh:28). Dry runs never write a checkpoint (picket/apply.py:311), so a fresh install scans no diffs. The auto-merge and orphan passes still run. The quickstart's dry run cannot show the diff scan working.",
+        "next": "Document it now (documented); seed-path and clone-path need an owner design call.",
+        "confidence": "high",
+        "evidence": [
+         "picket/delta.py:45",
+         "picket/delta.py:28",
+         "picket/prefilter.py:78",
+         "bin/run-once.sh:28"
+        ],
+        "v1": {
+         "seed-path": false,
+         "clone-path": false,
+         "documented": false
+        },
+        "src": ".github/polish/POLISH_2026-12-12_picket.md"
+       }
+      ],
+      "rubric": {
+       "v1": [
+        {
+         "id": "seed-path",
+         "text": "A command seeds checkpoints for new repos"
+        },
+        {
+         "id": "clone-path",
+         "text": "The scan creates or refreshes the local clone it reads"
+        },
+        {
+         "id": "documented",
+         "text": "The gap is written down until it is fixed"
+        }
+       ],
+       "craft": [],
+       "own": []
+      }
+     },
+     {
+      "id": "ops.schedule",
+      "name": "Scheduled operation",
+      "planned": "A scheduled run keeps its checkpoints somewhere private and scans only what changed.",
+      "events": [
+       {
+        "id": "r0013",
+        "type": "review",
+        "t": "2026-12-12T04:05Z",
+        "snap": "review-1",
+        "judge": "Polish rater, round 0",
+        "model": "Claude",
+        "quality": 55,
+        "vision": 50,
+        "why": "Polish craft 6.0, fit 5.0, weight 3. The Action skips cleanly when no App is set (.github/workflows/picket.yml:39-43) and keeps state/ off the public runner (.github/workflows/picket.yml:49-53), so checkpoints never persist between scheduled runs and every run starts fresh (and meets the first-run gap). A launchd template is provided, shadow by default (infra/com.example.picket-audit.plist). The cloud schedule cannot do incremental scanning as built.",
+        "next": "Owner design call on state-persists (private cache or local schedule only).",
+        "confidence": "high",
+        "evidence": [
+         ".github/workflows/picket.yml:39",
+         ".github/workflows/picket.yml:49",
+         "infra/com.example.picket-audit.plist"
+        ],
+        "v1": {
+         "clean-skip": true,
+         "state-persists": false
+        },
+        "src": ".github/polish/POLISH_2026-12-12_picket.md"
+       }
+      ],
+      "rubric": {
+       "v1": [
+        {
+         "id": "clean-skip",
+         "text": "Unconfigured runs skip cleanly"
+        },
+        {
+         "id": "state-persists",
+         "text": "Checkpoints survive between scheduled runs"
+        }
+       ],
+       "craft": [],
+       "own": []
+      }
+     },
+     {
+      "id": "ops.config",
+      "name": "Configuration",
+      "planned": "Every pass reads the same env keys; the example lists all of them.",
+      "events": [
+       {
+        "id": "r0014",
+        "type": "review",
+        "t": "2026-12-12T04:05Z",
+        "snap": "review-1",
+        "judge": "Polish rater, round 0",
+        "model": "Claude",
+        "quality": 75,
+        "vision": 50,
+        "why": "Polish craft 7.5, fit 7.5, weight 3. config.example.env explains every key; secrets are gitignored (.gitignore:1-5). PICKET_NTFY_TOPIC and PICKET_ESCALATE_CMD are read by picket/orphan_alerts.py:131-132 and picket/audit_sprint.py:216-217 but not by picket.apply (picket/apply.py:333-334), so tier-3 pings from the main scan ignore the env file that promises them (config.example.env:14-16). One env file is the right shape; one pass does not honour it.",
+        "next": "Fix env-consistent in picket/apply.py with a test.",
+        "confidence": "high",
+        "evidence": [
+         "config.example.env:14",
+         "picket/apply.py:333",
+         "picket/orphan_alerts.py:131",
+         ".gitignore:1"
+        ],
+        "v1": {
+         "example-complete": true,
+         "env-consistent": false
+        },
+        "src": ".github/polish/POLISH_2026-12-12_picket.md"
+       }
+      ],
+      "rubric": {
+       "v1": [
+        {
+         "id": "example-complete",
+         "text": "The example env file explains each key"
+        },
+        {
+         "id": "env-consistent",
+         "text": "Every pass reads PICKET_NTFY_TOPIC and PICKET_ESCALATE_CMD"
+        }
+       ],
+       "craft": [],
+       "own": []
+      }
+     },
+     {
+      "id": "ops.notify",
+      "name": "Notifications",
+      "planned": "Same behaviour, held item resolved.",
+      "events": [
+       {
+        "id": "r0015",
+        "type": "review",
+        "t": "2026-12-12T04:05Z",
+        "snap": "review-1",
+        "judge": "Polish rater, round 0",
+        "model": "Claude",
+        "quality": 73,
+        "vision": 50,
+        "why": "Polish craft 7.0, fit 7.5, weight 2. Dry runs record what would be sent and send nothing (picket/apply.py:63-87); five tests (tests/test_apply_and_escalate.py:183-240). A security item is held for the owner. Delivers the 'nudge only when needed' promise.",
+        "next": "Owner decides on owner-item.",
+        "confidence": "medium",
+        "evidence": [
+         "picket/apply.py:63",
+         "tests/test_apply_and_escalate.py:197"
+        ],
+        "v1": {
+         "dry-silent": true,
+         "owner-item": false
+        },
+        "src": ".github/polish/POLISH_2026-12-12_picket.md"
+       }
+      ],
+      "rubric": {
+       "v1": [
+        {
+         "id": "dry-silent",
+         "text": "Dry runs send nothing"
+        },
+        {
+         "id": "owner-item",
+         "text": "The held security item is resolved"
+        }
+       ],
+       "craft": [],
+       "own": []
+      }
+     },
+     {
+      "id": "ops.cost",
+      "name": "Cost at rest",
+      "planned": "Same design, plus a measured calls-per-run figure.",
+      "events": [
+       {
+        "id": "r0016",
+        "type": "review",
+        "t": "2026-12-12T04:05Z",
+        "snap": "review-1",
+        "judge": "Polish rater, round 0",
+        "model": "Claude",
+        "quality": 83,
+        "vision": 50,
+        "why": "Polish craft 8.0, fit 8.5, weight 3. The change check uses repo metadata and alert cursors only (picket/prefilter.py:67-98); the review step uses no model (picket/review.py:20-37); the audit sprint is gated per repo per dimension (picket/audit_ledger.py:1-11). No measured numbers for API calls or tokens per run. Matches 'costs nothing at rest' by design; not yet shown with numbers.",
+        "next": "Measure on a real install (measured).",
+        "confidence": "high",
+        "evidence": [
+         "picket/prefilter.py:67",
+         "picket/review.py:20",
+         "picket/audit_ledger.py:1"
+        ],
+        "v1": {
+         "no-model-at-rest": true,
+         "measured": false
+        },
+        "src": ".github/polish/POLISH_2026-12-12_picket.md"
+       }
+      ],
+      "rubric": {
+       "v1": [
+        {
+         "id": "no-model-at-rest",
+         "text": "No model call when nothing changed"
+        },
+        {
+         "id": "measured",
+         "text": "A measured API-call and token figure is published"
+        }
+       ],
+       "craft": [],
+       "own": []
+      }
+     }
+    ]
+   },
+   {
+    "id": "showcase",
+    "name": "Showcase readiness",
+    "summary": "",
+    "gaps": [],
+    "categories": [
+     {
+      "id": "showcase.story",
+      "name": "Story for a cold reviewer",
+      "planned": "README to architecture to worked example in three clicks, each true at HEAD.",
+      "events": [
+       {
+        "id": "r0023",
+        "type": "review",
+        "t": "2026-12-12T04:05Z",
+        "snap": "review-1",
+        "judge": "Polish rater, round 0",
+        "model": "Claude",
+        "quality": 55,
+        "vision": 0,
+        "why": "Polish craft 6.0, fit 5.0, weight 5. The README sells the product (README.md:1-28) but the design choices a lab reviewer cares about (per-dimension ledger, tier policy, model self-check, shadow mode) are only in docstrings (picket/audit_ledger.py:1-11, picket/fix_proposer.py:1-19). The strongest AI-engineering material is invisible from the front page.",
+        "next": "design-doc and example now; readme-links after PR #6.",
+        "confidence": "medium",
+        "evidence": [
+         "README.md:1",
+         "picket/fix_proposer.py:1",
+         "picket/audit_ledger.py:1"
+        ],
+        "v1": {
+         "design-doc": false,
+         "example": false,
+         "readme-links": false
+        },
+        "src": ".github/polish/POLISH_2026-12-12_picket.md"
+       }
+      ],
+      "rubric": {
+       "v1": [
+        {
+         "id": "design-doc",
+         "text": "The design is written up in one place"
+        },
+        {
+         "id": "example",
+         "text": "A worked example shows tiering on real output"
+        },
+        {
+         "id": "readme-links",
+         "text": "The README links both"
+        }
+       ],
+       "craft": [],
+       "own": []
+      }
+     },
+     {
+      "id": "showcase.evidence",
+      "name": "Evidence it works",
+      "planned": "A checked-in example run from diff to action, regenerated and verified by a test.",
+      "events": [
+       {
+        "id": "r0024",
+        "type": "review",
+        "t": "2026-12-12T04:05Z",
+        "snap": "review-1",
+        "judge": "Polish rater, round 0",
+        "model": "Claude",
+        "quality": 30,
+        "vision": 0,
+        "why": "Polish craft 3.0, fit 3.0, weight 4. No sample output, digest or run record anywhere in the tree (only code, tests, docs/index.html and config). The only proof is the test suite. Nothing shows a finding moving through the tiers.",
+        "next": "Add example-run, regenerable and tested.",
+        "confidence": "high",
+        "evidence": [
+         "README.md:88",
+         "tests/test_review_delta.py"
+        ],
+        "v1": {
+         "example-run": false,
+         "regenerable": false,
+         "tested": false
+        },
+        "src": ".github/polish/POLISH_2026-12-12_picket.md"
+       }
+      ],
+      "rubric": {
+       "v1": [
+        {
+         "id": "example-run",
+         "text": "A synthetic delta and the real review and apply output are checked in"
+        },
+        {
+         "id": "regenerable",
+         "text": "The example says how to regenerate it"
+        },
+        {
+         "id": "tested",
+         "text": "A test fails if the example goes stale"
+        }
+       ],
+       "craft": [],
+       "own": []
+      }
+     },
+     {
+      "id": "showcase.license",
+      "name": "License and attribution",
+      "planned": "As is.",
+      "events": [
+       {
+        "id": "r0025",
+        "type": "review",
+        "t": "2026-12-12T04:05Z",
+        "snap": "review-1",
+        "judge": "Polish rater, round 0",
+        "model": "Claude",
+        "quality": 90,
+        "vision": 100,
+        "why": "Polish craft 9.0, fit 9.0, weight 2. MIT LICENSE with year and holder (LICENSE:1-3); README states it (README.md:95-97). A template people copy needs a clear license, and has one.",
+        "next": "Hold the row where it is.",
+        "confidence": "high",
+        "evidence": [
+         "LICENSE",
+         "README.md:95"
+        ],
+        "v1": {
+         "license-present": true
+        },
+        "src": ".github/polish/POLISH_2026-12-12_picket.md"
+       }
+      ],
+      "rubric": {
+       "v1": [
+        {
+         "id": "license-present",
+         "text": "A license file the README names"
+        }
+       ],
+       "craft": [],
+       "own": []
+      }
+     },
+     {
+      "id": "showcase.hygiene",
+      "name": "Repo hygiene",
+      "planned": "No stray files; every comment stands on its own.",
+      "events": [
+       {
+        "id": "r0026",
+        "type": "review",
+        "t": "2026-12-12T04:05Z",
+        "snap": "review-1",
+        "judge": "Polish rater, round 0",
+        "model": "Claude",
+        "quality": 68,
+        "vision": 50,
+        "why": "Polish craft 7.0, fit 6.5, weight 3. .gitignore covers state, secrets and caches (.gitignore:1-17); the launchd plist uses com.example. Comments carry a private instance's history: picket/sec_scan.py:17 and :20 name another project and a dated review, picket/prefilter.py:212 counts 'the other 44' repos, picket/fix_proposer.py:3, :15 and :232 do the same. A stranger meets references they cannot follow.",
+        "next": "Fix self-contained in sec_scan.py and prefilter.py now; fix_proposer.py after PR #6.",
+        "confidence": "high",
+        "evidence": [
+         "picket/sec_scan.py:17",
+         "picket/prefilter.py:212",
+         "picket/fix_proposer.py:15",
+         ".gitignore"
+        ],
+        "v1": {
+         "no-stray": true,
+         "self-contained": false
+        },
+        "src": ".github/polish/POLISH_2026-12-12_picket.md"
+       }
+      ],
+      "rubric": {
+       "v1": [
+        {
+         "id": "no-stray",
+         "text": "No stray or generated files tracked"
+        },
+        {
+         "id": "self-contained",
+         "text": "No comment depends on private history"
+        }
+       ],
+       "craft": [],
+       "own": []
+      }
+     }
+    ]
+   }
+  ],
+  "rubric": {
+   "version": 2,
+   "t": "2026-12-12T04:05Z",
+   "src": ".github/polish/dossier/rubric.json"
+  }
+ }
+}

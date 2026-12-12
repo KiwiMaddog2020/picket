@@ -1,0 +1,453 @@
+{
+  "game": "picket",
+  "version": 2,
+  "rows": {
+    "docs.readme": {
+      "v1": [
+        {
+          "id": "what-why",
+          "text": "First lines say what Picket is and why"
+        },
+        {
+          "id": "all-passes",
+          "text": "Names every pass: diff scan, auto-merge, orphan alerts, deep-audit sprint"
+        },
+        {
+          "id": "status",
+          "text": "A status line with known gaps"
+        },
+        {
+          "id": "arch-link",
+          "text": "Links the architecture doc and the worked example"
+        }
+      ],
+      "craft": []
+    },
+    "docs.claims": {
+      "v1": [
+        {
+          "id": "merge-wording",
+          "text": "Auto-merge wording matches the direct squash-merge"
+        },
+        {
+          "id": "data-flow",
+          "text": "Says what leaves GitHub: model calls in the audit sprint, Telegram and ntfy pings"
+        },
+        {
+          "id": "quickstart-true",
+          "text": "The quickstart dry run scans diffs on a fresh install, or says it does not"
+        }
+      ],
+      "craft": []
+    },
+    "docs.setup": {
+      "v1": [
+        {
+          "id": "perms",
+          "text": "Least-privilege permission table"
+        },
+        {
+          "id": "model-cli",
+          "text": "Names the claude CLI as a prerequisite of the audit sprint"
+        },
+        {
+          "id": "arch-link",
+          "text": "Links the architecture doc"
+        }
+      ],
+      "craft": []
+    },
+    "docs.architecture": {
+      "v1": [
+        {
+          "id": "arch-doc",
+          "text": "ARCHITECTURE.md exists and maps every module"
+        },
+        {
+          "id": "gates",
+          "text": "Lists every write gate with file and line"
+        },
+        {
+          "id": "known-gaps",
+          "text": "States the known gaps honestly"
+        }
+      ],
+      "craft": []
+    },
+    "docs.site": {
+      "v1": [
+        {
+          "id": "matches-readme",
+          "text": "Says the same things as the README"
+        },
+        {
+          "id": "all-passes",
+          "text": "Names the deep-audit sprint and model drafting"
+        }
+      ],
+      "craft": [],
+      "own": [
+        {
+          "id": "local-links",
+          "text": "Every local asset link resolves",
+          "how": "code"
+        }
+      ]
+    },
+    "docs.repo-meta": {
+      "v1": [
+        {
+          "id": "homepage",
+          "text": "Homepage field points at the overview site"
+        }
+      ],
+      "craft": []
+    },
+    "safety.tiering": {
+      "v1": [
+        {
+          "id": "order",
+          "text": "Secret before auth/payment before dependency"
+        },
+        {
+          "id": "default-review",
+          "text": "Unknown findings default to tier 2"
+        },
+        {
+          "id": "rules-documented",
+          "text": "Each rule explained beside the code"
+        }
+      ],
+      "craft": []
+    },
+    "safety.dry-run": {
+      "v1": [
+        {
+          "id": "default-dry",
+          "text": "Every CLI defaults to dry-run or shadow"
+        },
+        {
+          "id": "allowlist-empty",
+          "text": "The allowlist ships empty"
+        },
+        {
+          "id": "pipeline-dry-test",
+          "text": "A test runs review then apply in dry-run and records no runner call"
+        }
+      ],
+      "craft": [],
+      "own": [
+        {
+          "id": "three-gates",
+          "text": "live, execute and allowlist are all required",
+          "how": "code"
+        }
+      ]
+    },
+    "safety.redaction": {
+      "v1": [
+        {
+          "id": "mask-at-source",
+          "text": "Evidence is masked where the finding is made"
+        },
+        {
+          "id": "no-artifact",
+          "text": "CI never publishes state/"
+        },
+        {
+          "id": "per-exit-tests",
+          "text": "A test per exit (ledger, digest, notification)"
+        }
+      ],
+      "craft": []
+    },
+    "safety.automerge": {
+      "v1": [
+        {
+          "id": "pure-decision",
+          "text": "The merge decision is a pure, tested function"
+        },
+        {
+          "id": "owner-item",
+          "text": "The held security item is resolved"
+        }
+      ],
+      "craft": []
+    },
+    "safety.drafting": {
+      "v1": [
+        {
+          "id": "shadow-default",
+          "text": "Shadow by default"
+        },
+        {
+          "id": "fallback",
+          "text": "Any failed check escalates instead of opening a PR"
+        },
+        {
+          "id": "hard-gates",
+          "text": "apply-check and file-scope check before review"
+        }
+      ],
+      "craft": []
+    },
+    "safety.ci-hardening": {
+      "v1": [
+        {
+          "id": "least-perm",
+          "text": "Each workflow declares minimal permissions"
+        },
+        {
+          "id": "sha-pin",
+          "text": "Third-party actions pinned by commit"
+        },
+        {
+          "id": "owner-item",
+          "text": "The held security item is resolved"
+        }
+      ],
+      "craft": []
+    },
+    "eng.structure": {
+      "v1": [
+        {
+          "id": "injectable",
+          "text": "External commands go through an injectable runner"
+        },
+        {
+          "id": "module-docs",
+          "text": "Every module has a docstring"
+        }
+      ],
+      "craft": []
+    },
+    "eng.resilience": {
+      "v1": [
+        {
+          "id": "isolation",
+          "text": "One repo's failure never stops the sweep"
+        },
+        {
+          "id": "skip-reason",
+          "text": "Every skip says why"
+        }
+      ],
+      "craft": []
+    },
+    "eng.lint": {
+      "v1": [
+        {
+          "id": "lint-clean",
+          "text": "ruff check passes"
+        },
+        {
+          "id": "format-clean",
+          "text": "ruff format --check passes"
+        },
+        {
+          "id": "one-version",
+          "text": "One Python floor in pyproject, CI and README"
+        }
+      ],
+      "craft": []
+    },
+    "eng.cli": {
+      "v1": [
+        {
+          "id": "help-text",
+          "text": "Every flag has help text"
+        },
+        {
+          "id": "no-noop",
+          "text": "No flag is a no-op, or it says it is"
+        }
+      ],
+      "craft": []
+    },
+    "eng.shell": {
+      "v1": [
+        {
+          "id": "strict-mode",
+          "text": "Every script uses strict mode"
+        },
+        {
+          "id": "shellcheck-ci",
+          "text": "shellcheck runs in CI"
+        }
+      ],
+      "craft": []
+    },
+    "test.unit": {
+      "v1": [
+        {
+          "id": "suite-green",
+          "text": "The suite passes offline"
+        },
+        {
+          "id": "delta-tested",
+          "text": "picket/delta.py has tests"
+        },
+        {
+          "id": "token-tested",
+          "text": "bin/gh_app_token.py has tests"
+        }
+      ],
+      "craft": []
+    },
+    "test.safety-tests": {
+      "v1": [
+        {
+          "id": "each-gate",
+          "text": "Each write gate has a test"
+        },
+        {
+          "id": "pipeline-test",
+          "text": "A test runs a diff through review and apply"
+        }
+      ],
+      "craft": []
+    },
+    "test.ci-tests": {
+      "v1": [
+        {
+          "id": "runs-on-pr",
+          "text": "Tests and lint run on every PR"
+        },
+        {
+          "id": "lint-bin",
+          "text": "bin/ is linted in CI"
+        },
+        {
+          "id": "matrix",
+          "text": "Tests run on the floor Python version"
+        }
+      ],
+      "craft": []
+    },
+    "ops.first-run": {
+      "v1": [
+        {
+          "id": "seed-path",
+          "text": "A command seeds checkpoints for new repos"
+        },
+        {
+          "id": "clone-path",
+          "text": "The scan creates or refreshes the local clone it reads"
+        },
+        {
+          "id": "documented",
+          "text": "The gap is written down until it is fixed"
+        }
+      ],
+      "craft": []
+    },
+    "ops.schedule": {
+      "v1": [
+        {
+          "id": "clean-skip",
+          "text": "Unconfigured runs skip cleanly"
+        },
+        {
+          "id": "state-persists",
+          "text": "Checkpoints survive between scheduled runs"
+        }
+      ],
+      "craft": []
+    },
+    "ops.config": {
+      "v1": [
+        {
+          "id": "example-complete",
+          "text": "The example env file explains each key"
+        },
+        {
+          "id": "env-consistent",
+          "text": "Every pass reads PICKET_NTFY_TOPIC and PICKET_ESCALATE_CMD"
+        }
+      ],
+      "craft": []
+    },
+    "ops.notify": {
+      "v1": [
+        {
+          "id": "dry-silent",
+          "text": "Dry runs send nothing"
+        },
+        {
+          "id": "owner-item",
+          "text": "The held security item is resolved"
+        }
+      ],
+      "craft": []
+    },
+    "ops.cost": {
+      "v1": [
+        {
+          "id": "no-model-at-rest",
+          "text": "No model call when nothing changed"
+        },
+        {
+          "id": "measured",
+          "text": "A measured API-call and token figure is published"
+        }
+      ],
+      "craft": []
+    },
+    "showcase.story": {
+      "v1": [
+        {
+          "id": "design-doc",
+          "text": "The design is written up in one place"
+        },
+        {
+          "id": "example",
+          "text": "A worked example shows tiering on real output"
+        },
+        {
+          "id": "readme-links",
+          "text": "The README links both"
+        }
+      ],
+      "craft": []
+    },
+    "showcase.evidence": {
+      "v1": [
+        {
+          "id": "example-run",
+          "text": "A synthetic delta and the real review and apply output are checked in"
+        },
+        {
+          "id": "regenerable",
+          "text": "The example says how to regenerate it"
+        },
+        {
+          "id": "tested",
+          "text": "A test fails if the example goes stale"
+        }
+      ],
+      "craft": []
+    },
+    "showcase.license": {
+      "v1": [
+        {
+          "id": "license-present",
+          "text": "A license file the README names"
+        }
+      ],
+      "craft": []
+    },
+    "showcase.hygiene": {
+      "v1": [
+        {
+          "id": "no-stray",
+          "text": "No stray or generated files tracked"
+        },
+        {
+          "id": "self-contained",
+          "text": "No comment depends on private history"
+        }
+      ],
+      "craft": []
+    }
+  }
+}

@@ -1,0 +1,119 @@
+{
+  "snap": "review-1",
+  "area": "safety",
+  "judge": "Polish rater, round 0",
+  "model": "Claude",
+  "src": ".github/polish/POLISH_2026-12-12_picket.md",
+  "rows": [
+    {
+      "id": "safety.tiering",
+      "quality": 83,
+      "vision": 0,
+      "why": "Polish craft 8.0, fit 8.5, weight 5. classify_finding checks secrets first, then auth/payment, then dependencies, and defaults to review (picket/tiers.py:99-141). Path markers match substrings (picket/tiers.py:81-85), so 'author' reads as auth: over-escalation, the safe direction. No docstrings on the rules. Six tests (tests/test_tiers.py). Implements the three-tier promise exactly; ambiguous input lands in tier 2.",
+      "next": "Add rules-documented (docstrings in picket/tiers.py).",
+      "confidence": "high",
+      "evidence": [
+        "picket/tiers.py:99",
+        "picket/tiers.py:81",
+        "tests/test_tiers.py:30"
+      ],
+      "v1": {
+        "order": true,
+        "default-review": true,
+        "rules-documented": false
+      }
+    },
+    {
+      "id": "safety.dry-run",
+      "quality": 88,
+      "vision": 0,
+      "why": "Polish craft 8.5, fit 9.0, weight 5. A write needs --live, --execute and an allowlisted repo (picket/apply.py:142-143, picket/apply.py:330-331); the allowlist ships empty (config/live_allowlist.txt); checkpoints are written only on live runs (picket/apply.py:311); the audit sprint is shadow by default (picket/fix_proposer.py:204). Tested (tests/test_apply_and_escalate.py:46). Exactly the 'dry-run safe' promise in README.md:27-28.",
+      "next": "Add pipeline-dry-test.",
+      "confidence": "high",
+      "evidence": [
+        "picket/apply.py:142",
+        "picket/apply.py:311",
+        "config/live_allowlist.txt",
+        "tests/test_apply_and_escalate.py:46"
+      ],
+      "v1": {
+        "default-dry": true,
+        "allowlist-empty": true,
+        "pipeline-dry-test": false
+      },
+      "checks": {
+        "three-gates": "pass"
+      }
+    },
+    {
+      "id": "safety.redaction",
+      "quality": 83,
+      "vision": 0,
+      "why": "Polish craft 8.0, fit 8.5, weight 5. Values are masked at the source and key names kept (picket/redact.py:21-35, picket/sec_scan.py:143); the deep sweep redacts too (picket/auditors.py); CI does not upload state/ (.github/workflows/picket.yml:49-53). Eight tests (tests/test_redact.py, tests/test_sec_scan_redaction.py). Keeps alerts actionable without exposing the value, which is the stated aim.",
+      "next": "Add per-exit-tests.",
+      "confidence": "high",
+      "evidence": [
+        "picket/redact.py:21",
+        "picket/sec_scan.py:143",
+        ".github/workflows/picket.yml:49",
+        "tests/test_sec_scan_redaction.py:39"
+      ],
+      "v1": {
+        "mask-at-source": true,
+        "no-artifact": true,
+        "per-exit-tests": false
+      }
+    },
+    {
+      "id": "safety.automerge",
+      "quality": 75,
+      "vision": 0,
+      "why": "Polish craft 7.5, fit 7.5, weight 4. evaluate_pr is a pure function that lists every reason to skip (picket/automerge.py:93-117); eighteen tests (tests/test_automerge.py:35-238). A security item is held for the owner. Matches the 'only when green, not a fork, no sensitive path' rule; the held item keeps it from full marks.",
+      "next": "Owner decides on owner-item (details in the worker report).",
+      "confidence": "medium",
+      "evidence": [
+        "picket/automerge.py:93",
+        "tests/test_automerge.py:47"
+      ],
+      "v1": {
+        "pure-decision": true,
+        "owner-item": false
+      }
+    },
+    {
+      "id": "safety.drafting",
+      "quality": 63,
+      "vision": 0,
+      "why": "Polish craft 6.0, fit 6.5, weight 4. Shadow by default (picket/fix_proposer.py:204); a second model call must PASS, else the finding escalates (picket/fix_proposer.py:229-233); tested (tests/test_fix_proposer.py:119). On main there is no git apply check or file-scope check before the review; open PR #6 adds both. A further security item is held for the owner. Fits 'only asks you about the rest', but the hard gates are not yet on main.",
+      "next": "Land PR #6 (hard-gates); then re-rate.",
+      "confidence": "medium",
+      "evidence": [
+        "picket/fix_proposer.py:204",
+        "picket/fix_proposer.py:229",
+        "tests/test_fix_proposer.py:119"
+      ],
+      "v1": {
+        "shadow-default": true,
+        "fallback": true,
+        "hard-gates": false
+      }
+    },
+    {
+      "id": "safety.ci-hardening",
+      "quality": 73,
+      "vision": 0,
+      "why": "Polish craft 7.0, fit 7.5, weight 3. test.yml and picket.yml are read-only (.github/workflows/test.yml:8-9, .github/workflows/picket.yml:16-17); auto-merge.yml runs on pull_request_target without checking out PR code and only for dependabot (.github/workflows/auto-merge.yml:16). Actions are pinned by tag, not commit. A security item is held for the owner. Mostly least-privilege, which matches the project's own advice.",
+      "next": "After dependabot PRs #3-#5: sha-pin and owner-item.",
+      "confidence": "medium",
+      "evidence": [
+        ".github/workflows/test.yml:8",
+        ".github/workflows/auto-merge.yml:16"
+      ],
+      "v1": {
+        "least-perm": true,
+        "sha-pin": false,
+        "owner-item": false
+      }
+    }
+  ]
+}
