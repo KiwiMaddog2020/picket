@@ -1,0 +1,1070 @@
+{
+  "repo": "picket",
+  "game": "picket",
+  "title": "Picket",
+  "eyebrow": "Polish dossier",
+  "round": 1,
+  "bars": {
+    "overall": 85,
+    "floor": 7,
+    "w5": 8
+  },
+  "themes": [
+    {
+      "id": "docs",
+      "name": "Documentation",
+      "why": "A cold reviewer must learn what Picket does, and trust what it says, in two minutes.",
+      "categories": [
+        {
+          "id": "readme",
+          "name": "README first screen",
+          "craft": 7.0,
+          "fit": 6.0,
+          "weight": 5,
+          "weight_why": "The portfolio links here; the README is the first and often only thing read.",
+          "craft_note": "One-line pitch (README.md:3-5), a tier table (README.md:21-25), a quickstart (README.md:30-58) and test commands (README.md:88-93). It does not mention the deep-audit sprint (bin/audit-sprint.sh), model-drafted fixes (picket/fix_proposer.py) or the orphan-alert pass (bin/run-once.sh:57-62), and has no status line. It says Python 3.11+ (README.md:86) while ruff targets py39 (pyproject.toml:7). Unchanged this round: README.md is held for open PR #6. ARCHITECTURE.md and examples/ now exist for it to link.",
+          "fit_note": "Serves the tiered-autonomy pitch, but hides the most AI-relevant layer from the reviewer the portfolio is aimed at.",
+          "evidence": [
+            "README.md:21",
+            "README.md:86",
+            "bin/audit-sprint.sh",
+            "ARCHITECTURE.md",
+            "pyproject.toml:7"
+          ],
+          "planned": "What, why, all three passes, how to run, one real example, status and known gaps, all on the first screen.",
+          "v1": [
+            {
+              "id": "what-why",
+              "text": "First lines say what Picket is and why",
+              "met": true
+            },
+            {
+              "id": "all-passes",
+              "text": "Names every pass: diff scan, auto-merge, orphan alerts, deep-audit sprint",
+              "met": false
+            },
+            {
+              "id": "status",
+              "text": "A status line with known gaps",
+              "met": false
+            },
+            {
+              "id": "arch-link",
+              "text": "Links the architecture doc and the worked example",
+              "met": false
+            }
+          ],
+          "next": "After PR #6 lands: add all-passes, status and arch-link to README.md.",
+          "cost": "S",
+          "round_target": "R2",
+          "confidence": "high"
+        },
+        {
+          "id": "claims",
+          "name": "Claims match the code",
+          "craft": 5.5,
+          "fit": 5.5,
+          "weight": 5,
+          "weight_why": "A security tool that overstates what it does loses the reader's trust at once.",
+          "craft_note": "README.md is unchanged (held for PR #6), so its three mismatches stand: 'enables auto-merge' (README.md:77-80) against a direct squash-merge (picket/automerge.py:209-216); 'nothing leaves your GitHub' (README.md:67-68) against the drafting call (picket/fix_proposer.py:130) and Telegram/ntfy; a quickstart dry run that scans no diffs on a fresh install (picket/delta.py:45-47).",
+          "fit_note": "ARCHITECTURE.md now states the true data flow and the first-run gap, so an honest account exists in the repo; the front page still overstates.",
+          "evidence": [
+            "README.md:67",
+            "README.md:77",
+            "picket/automerge.py:209",
+            "ARCHITECTURE.md",
+            "picket/delta.py:45"
+          ],
+          "planned": "Every claim in README and the overview site is true of the code at HEAD, or worded to match it.",
+          "v1": [
+            {
+              "id": "merge-wording",
+              "text": "Auto-merge wording matches the direct squash-merge",
+              "met": false
+            },
+            {
+              "id": "data-flow",
+              "text": "Says what leaves GitHub: model calls in the audit sprint, Telegram and ntfy pings",
+              "met": false
+            },
+            {
+              "id": "quickstart-true",
+              "text": "The quickstart dry run scans diffs on a fresh install, or says it does not",
+              "met": false
+            }
+          ],
+          "next": "After PR #6: fix merge-wording and data-flow in README.md; quickstart-true needs the first-run fix.",
+          "cost": "S",
+          "round_target": "R2",
+          "confidence": "high"
+        },
+        {
+          "id": "setup",
+          "name": "SETUP guide",
+          "craft": 8.5,
+          "fit": 8.5,
+          "weight": 3,
+          "weight_why": "Needed to run Layer 2, but a reviewer reads it second, if at all.",
+          "craft_note": "Least-privilege table (SETUP.md:16-24), key storage (SETUP.md:42-47), and now a section naming the claude CLI as a prerequisite of the audit sprint only, plus a link to ARCHITECTURE.md (SETUP.md:59-70).",
+          "fit_note": "Covers every prerequisite a user meets; it still does not mention the first-run gap, which ARCHITECTURE.md carries.",
+          "evidence": [
+            "SETUP.md:16",
+            "SETUP.md:59",
+            "ARCHITECTURE.md"
+          ],
+          "planned": "App setup plus every other prerequisite, and a pointer to the architecture doc.",
+          "v1": [
+            {
+              "id": "perms",
+              "text": "Least-privilege permission table",
+              "met": true
+            },
+            {
+              "id": "model-cli",
+              "text": "Names the claude CLI as a prerequisite of the audit sprint",
+              "met": true
+            },
+            {
+              "id": "arch-link",
+              "text": "Links the architecture doc",
+              "met": true
+            }
+          ],
+          "next": "Hold; mention the first-run step here once it exists.",
+          "cost": "S",
+          "round_target": "R2",
+          "confidence": "high"
+        },
+        {
+          "id": "architecture",
+          "name": "Architecture doc",
+          "craft": 8.0,
+          "fit": 8.5,
+          "weight": 4,
+          "weight_why": "Fifteen modules and three passes; without a map a reviewer cannot see the design.",
+          "craft_note": "ARCHITECTURE.md maps the five passes (ARCHITECTURE.md:11-19), the diff-scan data flow and tier order (ARCHITECTURE.md:24-56), a ten-row gate table with file:line (ARCHITECTURE.md:77-90), what leaves the machine, state files and three known gaps (ARCHITECTURE.md:115-128). Line references will drift as code moves; picket/checkpoints.py is described but not named.",
+          "fit_note": "Puts the tiered-autonomy design in one place a reviewer can read in five minutes; not yet linked from the README.",
+          "evidence": [
+            "ARCHITECTURE.md:77",
+            "ARCHITECTURE.md:115",
+            "picket/apply.py:142"
+          ],
+          "planned": "One page: the passes, the data flow, every safety gate with its file, the state files, and known gaps.",
+          "v1": [
+            {
+              "id": "arch-doc",
+              "text": "ARCHITECTURE.md exists and maps every module",
+              "met": true
+            },
+            {
+              "id": "gates",
+              "text": "Lists every write gate with file and line",
+              "met": true
+            },
+            {
+              "id": "known-gaps",
+              "text": "States the known gaps honestly",
+              "met": true
+            }
+          ],
+          "next": "Link it from README.md after PR #6; add a check that its file:line references still point at the right code.",
+          "cost": "S",
+          "round_target": "R2",
+          "confidence": "high"
+        },
+        {
+          "id": "site",
+          "name": "Overview site",
+          "craft": 7.5,
+          "fit": 6.5,
+          "weight": 3,
+          "weight_why": "The README links it first; it is the visual pitch, but the code is what gets judged.",
+          "craft_note": "Single static page with reduced-motion support (docs/index.html:153) and mobile breakpoints (docs/index.html:50, docs/index.html:110); local assets resolve (docs/favicon.svg). Read as code only; not rendered in a browser in this pass.",
+          "fit_note": "Matches the README, so it carries the same gaps: no audit sprint, no model drafting.",
+          "evidence": [
+            "docs/index.html:153",
+            "docs/index.html:50",
+            "docs/favicon.svg"
+          ],
+          "planned": "Same story as the README, all passes named, checked in a browser on phone and desktop.",
+          "v1": [
+            {
+              "id": "matches-readme",
+              "text": "Says the same things as the README",
+              "met": true
+            },
+            {
+              "id": "all-passes",
+              "text": "Names the deep-audit sprint and model drafting",
+              "met": false
+            }
+          ],
+          "own": [
+            {
+              "id": "local-links",
+              "text": "Every local asset link resolves",
+              "how": "code",
+              "result": "pass"
+            }
+          ],
+          "next": "Add all-passes to docs/index.html after the README settles; render-check it.",
+          "cost": "M",
+          "round_target": "R2",
+          "confidence": "medium"
+        },
+        {
+          "id": "repo-meta",
+          "name": "Repo metadata",
+          "craft": 5.0,
+          "fit": 5.0,
+          "weight": 1,
+          "weight_why": "Helps discovery from the GitHub page; nothing breaks without it.",
+          "craft_note": "Description is set, but the repo has no homepage field and no topics (GitHub API, read 2026-12-12), while the README links the site (README.md:7).",
+          "fit_note": "A reviewer on the GitHub page does not see the site link in the sidebar.",
+          "evidence": [
+            "README.md:7"
+          ],
+          "planned": "Homepage set to the overview site; a few topics.",
+          "v1": [
+            {
+              "id": "homepage",
+              "text": "Homepage field points at the overview site",
+              "met": false
+            }
+          ],
+          "next": "Owner setting: set homepage and topics.",
+          "cost": "S",
+          "round_target": "deferred",
+          "confidence": "high"
+        }
+      ]
+    },
+    {
+      "id": "safety",
+      "name": "Safety model and tiered autonomy",
+      "why": "The project's whole claim is that it only acts alone where that is safe.",
+      "categories": [
+        {
+          "id": "tiering",
+          "name": "Tier classification",
+          "craft": 8.0,
+          "fit": 8.5,
+          "weight": 5,
+          "weight_why": "Load-bearing: every action Picket takes follows from the tier.",
+          "craft_note": "classify_finding orders secrets, auth/payment, dependencies, then defaults to review (picket/tiers.py:99-141). Building the example exposed a feeder bug round 0 missed: the version regex read '^17.0.2' as 7.0.2, so a 17.x to 27.x bump classified as a patch (tier 1). Fixed in picket/sec_scan.py:24-26 and pinned by tests/test_sec_scan_versions.py. Rules still carry no docstrings; substring path markers over-escalate (picket/tiers.py:81-85).",
+          "fit_note": "Implements the three-tier promise exactly; ambiguous input lands in tier 2.",
+          "evidence": [
+            "picket/tiers.py:99",
+            "picket/sec_scan.py:26",
+            "tests/test_sec_scan_versions.py",
+            "tests/test_tiers.py:30"
+          ],
+          "planned": "Same rules, each documented beside the code, with a table test over edge paths.",
+          "v1": [
+            {
+              "id": "order",
+              "text": "Secret before auth/payment before dependency",
+              "met": true
+            },
+            {
+              "id": "default-review",
+              "text": "Unknown findings default to tier 2",
+              "met": true
+            },
+            {
+              "id": "rules-documented",
+              "text": "Each rule explained beside the code",
+              "met": false
+            }
+          ],
+          "next": "Add rules-documented (docstrings in picket/tiers.py).",
+          "cost": "S",
+          "round_target": "R2",
+          "confidence": "high"
+        },
+        {
+          "id": "dry-run",
+          "name": "Dry-run default and live gates",
+          "craft": 9.0,
+          "fit": 9.0,
+          "weight": 5,
+          "weight_why": "Load-bearing: 'ships dry-run safe' is the first promise a user relies on.",
+          "craft_note": "A write needs --live, --execute and an allowlisted repo (picket/apply.py:142-143); the allowlist ships empty (config/live_allowlist.txt); checkpoints only on live runs (picket/apply.py:311); audit sprint shadow by default (picket/fix_proposer.py:204). New: tests/test_example_walkthrough.py runs review then apply with --live and an allowlisted repo in dry-run and asserts zero runner commands and no checkpoint file.",
+          "fit_note": "Exactly the 'dry-run safe' promise in README.md:27-28.",
+          "evidence": [
+            "picket/apply.py:142",
+            "picket/apply.py:311",
+            "config/live_allowlist.txt",
+            "tests/test_example_walkthrough.py"
+          ],
+          "planned": "Every pass gated the same way, with one test that runs the scan pipeline in dry-run and sees zero write commands.",
+          "v1": [
+            {
+              "id": "default-dry",
+              "text": "Every CLI defaults to dry-run or shadow",
+              "met": true
+            },
+            {
+              "id": "allowlist-empty",
+              "text": "The allowlist ships empty",
+              "met": true
+            },
+            {
+              "id": "pipeline-dry-test",
+              "text": "A test runs review then apply in dry-run and records no runner call",
+              "met": true
+            }
+          ],
+          "own": [
+            {
+              "id": "three-gates",
+              "text": "live, execute and allowlist are all required",
+              "how": "code",
+              "result": "pass"
+            }
+          ],
+          "next": "Hold; a shell-level dry-run test of bin/run-once.sh would close the last gap.",
+          "cost": "S",
+          "round_target": "R2",
+          "confidence": "high"
+        },
+        {
+          "id": "redaction",
+          "name": "Secret redaction",
+          "craft": 8.0,
+          "fit": 8.5,
+          "weight": 5,
+          "weight_why": "A security tool must never be the thing that spreads a secret.",
+          "craft_note": "Values are masked at the source and key names kept (picket/redact.py:21-35, picket/sec_scan.py:143); the deep sweep redacts too (picket/auditors.py); CI does not upload state/ (.github/workflows/picket.yml:49-53). Eight tests (tests/test_redact.py, tests/test_sec_scan_redaction.py).",
+          "fit_note": "Keeps alerts actionable without exposing the value, which is the stated aim.",
+          "evidence": [
+            "picket/redact.py:21",
+            "picket/sec_scan.py:143",
+            ".github/workflows/picket.yml:49",
+            "tests/test_sec_scan_redaction.py:39"
+          ],
+          "planned": "Masking at every exit (ledger, digest, logs) with a test per exit.",
+          "v1": [
+            {
+              "id": "mask-at-source",
+              "text": "Evidence is masked where the finding is made",
+              "met": true
+            },
+            {
+              "id": "no-artifact",
+              "text": "CI never publishes state/",
+              "met": true
+            },
+            {
+              "id": "per-exit-tests",
+              "text": "A test per exit (ledger, digest, notification)",
+              "met": false
+            }
+          ],
+          "next": "Add per-exit-tests.",
+          "cost": "M",
+          "round_target": "R2",
+          "confidence": "high"
+        },
+        {
+          "id": "automerge",
+          "name": "Trusted-author auto-merge",
+          "craft": 7.5,
+          "fit": 7.5,
+          "weight": 4,
+          "weight_why": "The one path where Picket merges code by itself.",
+          "craft_note": "evaluate_pr is a pure function that lists every reason to skip (picket/automerge.py:93-117); eighteen tests (tests/test_automerge.py:35-238). A security item is held for the owner.",
+          "fit_note": "Matches the 'only when green, not a fork, no sensitive path' rule; the held item keeps it from full marks.",
+          "evidence": [
+            "picket/automerge.py:93",
+            "tests/test_automerge.py:47"
+          ],
+          "planned": "Fail-closed on every unknown input, each case pinned by a test.",
+          "v1": [
+            {
+              "id": "pure-decision",
+              "text": "The merge decision is a pure, tested function",
+              "met": true
+            },
+            {
+              "id": "owner-item",
+              "text": "The held security item is resolved",
+              "met": false
+            }
+          ],
+          "next": "Owner decides on owner-item (details in the worker report).",
+          "cost": "S",
+          "round_target": "deferred",
+          "confidence": "medium"
+        },
+        {
+          "id": "drafting",
+          "name": "Model-drafted fix safety",
+          "craft": 6.0,
+          "fit": 6.5,
+          "weight": 4,
+          "weight_why": "The AI part a lab reviewer will look at hardest.",
+          "craft_note": "Shadow by default (picket/fix_proposer.py:204); a second model call must PASS, else the finding escalates (picket/fix_proposer.py:229-233); tested (tests/test_fix_proposer.py:119). On main there is no git apply check or file-scope check before the review; open PR #6 adds both. A further security item is held for the owner.",
+          "fit_note": "Fits 'only asks you about the rest', but the hard gates are not yet on main.",
+          "evidence": [
+            "picket/fix_proposer.py:204",
+            "picket/fix_proposer.py:229",
+            "tests/test_fix_proposer.py:119"
+          ],
+          "planned": "Deterministic gates before any model review; repo text treated as data; every gate tested.",
+          "v1": [
+            {
+              "id": "shadow-default",
+              "text": "Shadow by default",
+              "met": true
+            },
+            {
+              "id": "fallback",
+              "text": "Any failed check escalates instead of opening a PR",
+              "met": true
+            },
+            {
+              "id": "hard-gates",
+              "text": "apply-check and file-scope check before review",
+              "met": false
+            }
+          ],
+          "next": "Land PR #6 (hard-gates); then re-rate.",
+          "cost": "M",
+          "round_target": "deferred",
+          "confidence": "medium"
+        },
+        {
+          "id": "ci-hardening",
+          "name": "Workflow permissions",
+          "craft": 7.0,
+          "fit": 7.5,
+          "weight": 3,
+          "weight_why": "A security repo's own CI is part of its credibility.",
+          "craft_note": "test.yml and picket.yml are read-only (.github/workflows/test.yml:8-9, .github/workflows/picket.yml:16-17); auto-merge.yml runs on pull_request_target without checking out PR code and only for dependabot (.github/workflows/auto-merge.yml:16). Actions are pinned by tag, not commit. A security item is held for the owner.",
+          "fit_note": "Mostly least-privilege, which matches the project's own advice.",
+          "evidence": [
+            ".github/workflows/test.yml:8",
+            ".github/workflows/auto-merge.yml:16"
+          ],
+          "planned": "Least privilege everywhere, actions pinned by commit, held item resolved.",
+          "v1": [
+            {
+              "id": "least-perm",
+              "text": "Each workflow declares minimal permissions",
+              "met": true
+            },
+            {
+              "id": "sha-pin",
+              "text": "Third-party actions pinned by commit",
+              "met": false
+            },
+            {
+              "id": "owner-item",
+              "text": "The held security item is resolved",
+              "met": false
+            }
+          ],
+          "next": "After dependabot PRs #3-#5: sha-pin and owner-item.",
+          "cost": "S",
+          "round_target": "deferred",
+          "confidence": "medium"
+        }
+      ]
+    },
+    {
+      "id": "eng",
+      "name": "Engineering craft",
+      "why": "A reviewer reads the code to judge how Kevin builds.",
+      "categories": [
+        {
+          "id": "structure",
+          "name": "Module structure",
+          "craft": 8.0,
+          "fit": 8.0,
+          "weight": 4,
+          "weight_why": "Clean seams are what make the safety rules testable.",
+          "craft_note": "Fifteen modules with one job each; a Runner protocol makes every shell-out injectable (picket/apply.py:22-49), which is why the tests need no network. tiers, review, delta, checkpoints and prefilter have no module docstring (picket/tiers.py:1).",
+          "fit_note": "The seams follow the passes, so each tier rule can be read alone.",
+          "evidence": [
+            "picket/apply.py:22",
+            "picket/tiers.py:1"
+          ],
+          "planned": "Same structure, every module opens with a docstring saying its job.",
+          "v1": [
+            {
+              "id": "injectable",
+              "text": "External commands go through an injectable runner",
+              "met": true
+            },
+            {
+              "id": "module-docs",
+              "text": "Every module has a docstring",
+              "met": false
+            }
+          ],
+          "next": "Add module-docs.",
+          "cost": "S",
+          "round_target": "R2",
+          "confidence": "high"
+        },
+        {
+          "id": "resilience",
+          "name": "Error handling",
+          "craft": 7.5,
+          "fit": 8.0,
+          "weight": 3,
+          "weight_why": "A sweep over dozens of repos must not die on one.",
+          "craft_note": "One bad repo is skipped with a warning (picket/prefilter.py:208-216); an unreadable alert endpoint counts as none, with a warning (picket/prefilter.py:157-166); one failed merge does not stop the rest (picket/automerge.py:215-220). But bin/run-once.sh:28 prints only '(skipped <repo>)' and hides the reason.",
+          "fit_note": "Keeps the 'quiet helper' running across a whole account.",
+          "evidence": [
+            "picket/prefilter.py:208",
+            "picket/automerge.py:215",
+            "bin/run-once.sh:28"
+          ],
+          "planned": "Isolated failures, each skip with its reason, summarised at the end.",
+          "v1": [
+            {
+              "id": "isolation",
+              "text": "One repo's failure never stops the sweep",
+              "met": true
+            },
+            {
+              "id": "skip-reason",
+              "text": "Every skip says why",
+              "met": false
+            }
+          ],
+          "next": "Add skip-reason in bin/run-once.sh.",
+          "cost": "S",
+          "round_target": "R2",
+          "confidence": "high"
+        },
+        {
+          "id": "lint",
+          "name": "Lint, format and versions",
+          "craft": 7.0,
+          "fit": 6.5,
+          "weight": 3,
+          "weight_why": "Cheap signals a reviewer checks in seconds.",
+          "craft_note": "ruff check passes with E, F, I, UP, B, SIM (pyproject.toml:10-11). ruff format would change 13 of 34 files. ruff targets py39 (pyproject.toml:7), CI runs 3.12, README says 3.11+. No type checker.",
+          "fit_note": "Clean lint, but the version story is three different numbers.",
+          "evidence": [
+            "pyproject.toml:7",
+            "pyproject.toml:11",
+            "README.md:86"
+          ],
+          "planned": "One Python floor everywhere, format-clean, lint-clean.",
+          "v1": [
+            {
+              "id": "lint-clean",
+              "text": "ruff check passes",
+              "met": true
+            },
+            {
+              "id": "format-clean",
+              "text": "ruff format --check passes",
+              "met": false
+            },
+            {
+              "id": "one-version",
+              "text": "One Python floor in pyproject, CI and README",
+              "met": false
+            }
+          ],
+          "next": "After PR #6 (it touches fix_proposer.py): format-clean and one-version.",
+          "cost": "S",
+          "round_target": "R2",
+          "confidence": "high"
+        },
+        {
+          "id": "cli",
+          "name": "CLI ergonomics",
+          "craft": 6.5,
+          "fit": 7.0,
+          "weight": 2,
+          "weight_why": "Users run the shell wrappers; the Python CLIs are internal steps.",
+          "craft_note": "argparse throughout, but several flags do nothing: --json and --dry-run in picket/review.py:240-241, --dry-run in picket/delta.py:80 and picket/prefilter.py:229. Most flags have no help text (picket/apply.py:322-336).",
+          "fit_note": "Works for the wrapper scripts; a user reading --help learns little.",
+          "evidence": [
+            "picket/review.py:240",
+            "picket/apply.py:322"
+          ],
+          "planned": "Every flag does something and has help text.",
+          "v1": [
+            {
+              "id": "help-text",
+              "text": "Every flag has help text",
+              "met": false
+            },
+            {
+              "id": "no-noop",
+              "text": "No flag is a no-op, or it says it is",
+              "met": false
+            }
+          ],
+          "next": "Add help-text; document or drop no-noop flags.",
+          "cost": "S",
+          "round_target": "R2",
+          "confidence": "high"
+        },
+        {
+          "id": "shell",
+          "name": "Shell scripts",
+          "craft": 8.0,
+          "fit": 8.0,
+          "weight": 2,
+          "weight_why": "Thin wrappers; they matter because they are the entry points.",
+          "craft_note": "All five use set -euo pipefail; bash 3.2 empty-array guard (bin/changed_repos.sh:68-73); bash -n passes on all five. No shellcheck in CI.",
+          "fit_note": "Portable to the macOS default bash the project targets.",
+          "evidence": [
+            "bin/changed_repos.sh:68",
+            "bin/run-once.sh:10"
+          ],
+          "planned": "Same, with shellcheck clean in CI.",
+          "v1": [
+            {
+              "id": "strict-mode",
+              "text": "Every script uses strict mode",
+              "met": true
+            },
+            {
+              "id": "shellcheck-ci",
+              "text": "shellcheck runs in CI",
+              "met": false
+            }
+          ],
+          "next": "After the dependabot workflow PRs: shellcheck-ci.",
+          "cost": "S",
+          "round_target": "deferred",
+          "confidence": "high"
+        }
+      ]
+    },
+    {
+      "id": "test",
+      "name": "Testing and verification",
+      "why": "Safety claims are only as good as the tests that pin them.",
+      "categories": [
+        {
+          "id": "unit",
+          "name": "Unit test suite",
+          "craft": 8.0,
+          "fit": 8.0,
+          "weight": 5,
+          "weight_why": "Load-bearing: the tests are the proof behind every safety claim.",
+          "craft_note": "111 tests pass in about 0.5 s offline (python3 -m pytest -q at HEAD), up from 96. New: tests/test_delta.py runs fetch_delta against a throwaway local git repo; tests/test_sec_scan_versions.py pins version parsing. bin/gh_app_token.py still has no tests.",
+          "fit_note": "Covers the decision logic well; the plumbing that feeds it is untested.",
+          "evidence": [
+            "tests/test_delta.py",
+            "tests/test_sec_scan_versions.py",
+            "bin/gh_app_token.py"
+          ],
+          "planned": "Every module tested, plumbing included, still offline and fast.",
+          "v1": [
+            {
+              "id": "suite-green",
+              "text": "The suite passes offline",
+              "met": true
+            },
+            {
+              "id": "delta-tested",
+              "text": "picket/delta.py has tests",
+              "met": true
+            },
+            {
+              "id": "token-tested",
+              "text": "bin/gh_app_token.py has tests",
+              "met": false
+            }
+          ],
+          "next": "Add token-tested (stub the openssl signer).",
+          "cost": "S",
+          "round_target": "R2",
+          "confidence": "high"
+        },
+        {
+          "id": "safety-tests",
+          "name": "Safety invariants pinned by tests",
+          "craft": 8.5,
+          "fit": 9.0,
+          "weight": 4,
+          "weight_why": "Each gate needs a test that fails if the gate is removed.",
+          "craft_note": "Each gate pinned (tests/test_tiers.py:30, tests/test_apply_and_escalate.py:46, tests/test_automerge.py:65), and now a diff-to-action test (tests/test_example_walkthrough.py) and a test that a multi-digit major bump stays tier 2 (tests/test_sec_scan_versions.py). The drafting gates wait on PR #6.",
+          "fit_note": "Pins the tiered-autonomy promise gate by gate.",
+          "evidence": [
+            "tests/test_example_walkthrough.py",
+            "tests/test_sec_scan_versions.py",
+            "tests/test_automerge.py:65"
+          ],
+          "planned": "Each gate pinned, plus one pipeline test from diff to action.",
+          "v1": [
+            {
+              "id": "each-gate",
+              "text": "Each write gate has a test",
+              "met": true
+            },
+            {
+              "id": "pipeline-test",
+              "text": "A test runs a diff through review and apply",
+              "met": true
+            }
+          ],
+          "next": "After PR #6, re-check that its drafting gates are pinned the same way.",
+          "cost": "S",
+          "round_target": "R2",
+          "confidence": "high"
+        },
+        {
+          "id": "ci-tests",
+          "name": "CI runs the checks",
+          "craft": 7.5,
+          "fit": 7.0,
+          "weight": 3,
+          "weight_why": "Shows the badge-level discipline a reviewer expects.",
+          "craft_note": "test.yml runs ruff and pytest on every PR (.github/workflows/test.yml:19-24), but lints only picket and tests, not bin (.github/workflows/test.yml:22), on one Python (3.12).",
+          "fit_note": "Guards the code; not the scripts, and not the README's 3.11 floor.",
+          "evidence": [
+            ".github/workflows/test.yml:22"
+          ],
+          "planned": "Lint all Python, test on the floor version and the newest.",
+          "v1": [
+            {
+              "id": "runs-on-pr",
+              "text": "Tests and lint run on every PR",
+              "met": true
+            },
+            {
+              "id": "lint-bin",
+              "text": "bin/ is linted in CI",
+              "met": false
+            },
+            {
+              "id": "matrix",
+              "text": "Tests run on the floor Python version",
+              "met": false
+            }
+          ],
+          "next": "After the dependabot workflow PRs: lint-bin and matrix.",
+          "cost": "S",
+          "round_target": "deferred",
+          "confidence": "high"
+        }
+      ]
+    },
+    {
+      "id": "ops",
+      "name": "Operations",
+      "why": "Picket is a bot; it has to run unattended and recover.",
+      "categories": [
+        {
+          "id": "first-run",
+          "name": "First run end to end",
+          "craft": 4.0,
+          "fit": 4.0,
+          "weight": 5,
+          "weight_why": "Load-bearing: the diff scan is Layer 2's headline and step 3 of the quickstart.",
+          "craft_note": "Unchanged code: a repo with no checkpoint is listed as new (picket/prefilter.py:78), refused for having no last_sha (picket/delta.py:45-47), and expected in a local clone no script creates (picket/delta.py:28-29); bin/run-once.sh:28 prints only '(skipped)'. Now pinned by tests/test_delta.py and written down in ARCHITECTURE.md (Known gaps).",
+          "fit_note": "A user is now told the diff scan will not run on a fresh install; it still does not run.",
+          "evidence": [
+            "picket/delta.py:45",
+            "picket/prefilter.py:78",
+            "bin/run-once.sh:28",
+            "ARCHITECTURE.md:117"
+          ],
+          "planned": "A fresh install seeds a baseline, clones what it needs, and the next run scans real diffs.",
+          "v1": [
+            {
+              "id": "seed-path",
+              "text": "A command seeds checkpoints for new repos",
+              "met": false
+            },
+            {
+              "id": "clone-path",
+              "text": "The scan creates or refreshes the local clone it reads",
+              "met": false
+            },
+            {
+              "id": "documented",
+              "text": "The gap is written down until it is fixed",
+              "met": true
+            }
+          ],
+          "next": "Owner design call, then seed-path and clone-path.",
+          "cost": "M",
+          "round_target": "R2",
+          "confidence": "high"
+        },
+        {
+          "id": "schedule",
+          "name": "Scheduled operation",
+          "craft": 6.0,
+          "fit": 5.5,
+          "weight": 3,
+          "weight_why": "Unattended runs are how the bot is meant to live.",
+          "craft_note": "The Action skips cleanly when no App is set (.github/workflows/picket.yml:39-43) and keeps state/ off the public runner (.github/workflows/picket.yml:49-53), so checkpoints never persist between scheduled runs and every run starts fresh (and meets the first-run gap). A launchd template is provided, shadow by default (infra/com.example.picket-audit.plist).",
+          "fit_note": "Still cannot scan incrementally from the cloud; ARCHITECTURE.md now tells the user to run the diff scan locally or keep state private.",
+          "evidence": [
+            ".github/workflows/picket.yml:39",
+            ".github/workflows/picket.yml:49",
+            "infra/com.example.picket-audit.plist",
+            "ARCHITECTURE.md:123"
+          ],
+          "planned": "A scheduled run keeps its checkpoints somewhere private and scans only what changed.",
+          "v1": [
+            {
+              "id": "clean-skip",
+              "text": "Unconfigured runs skip cleanly",
+              "met": true
+            },
+            {
+              "id": "state-persists",
+              "text": "Checkpoints survive between scheduled runs",
+              "met": false
+            }
+          ],
+          "next": "Owner design call on state-persists (private cache or local schedule only).",
+          "cost": "M",
+          "round_target": "deferred",
+          "confidence": "high"
+        },
+        {
+          "id": "config",
+          "name": "Configuration",
+          "craft": 8.5,
+          "fit": 8.5,
+          "weight": 3,
+          "weight_why": "Every setting a user needs goes through one env file.",
+          "craft_note": "config.example.env explains every key; secrets gitignored (.gitignore:1-5). picket.apply now defaults --ntfy-topic and --escalate-cmd to PICKET_NTFY_TOPIC and PICKET_ESCALATE_CMD (picket/apply.py:333-334), like picket/orphan_alerts.py:131-132, with two tests (tests/test_apply_and_escalate.py).",
+          "fit_note": "Every pass now honours the one env file.",
+          "evidence": [
+            "picket/apply.py:333",
+            "picket/orphan_alerts.py:131",
+            "config.example.env:14",
+            "tests/test_apply_and_escalate.py"
+          ],
+          "planned": "Every pass reads the same env keys; the example lists all of them.",
+          "v1": [
+            {
+              "id": "example-complete",
+              "text": "The example env file explains each key",
+              "met": true
+            },
+            {
+              "id": "env-consistent",
+              "text": "Every pass reads PICKET_NTFY_TOPIC and PICKET_ESCALATE_CMD",
+              "met": true
+            }
+          ],
+          "next": "Hold; list every PICKET_* key in one table in ARCHITECTURE.md or the README.",
+          "cost": "S",
+          "round_target": "R2",
+          "confidence": "high"
+        },
+        {
+          "id": "notify",
+          "name": "Notifications",
+          "craft": 7.0,
+          "fit": 7.5,
+          "weight": 2,
+          "weight_why": "Optional add-on; matters only once a user goes live.",
+          "craft_note": "Dry runs record what would be sent and send nothing (picket/apply.py:63-87); five tests (tests/test_apply_and_escalate.py:183-240). A security item is held for the owner.",
+          "fit_note": "Delivers the 'nudge only when needed' promise.",
+          "evidence": [
+            "picket/apply.py:63",
+            "tests/test_apply_and_escalate.py:197"
+          ],
+          "planned": "Same behaviour, held item resolved.",
+          "v1": [
+            {
+              "id": "dry-silent",
+              "text": "Dry runs send nothing",
+              "met": true
+            },
+            {
+              "id": "owner-item",
+              "text": "The held security item is resolved",
+              "met": false
+            }
+          ],
+          "next": "Owner decides on owner-item.",
+          "cost": "S",
+          "round_target": "deferred",
+          "confidence": "medium"
+        },
+        {
+          "id": "cost",
+          "name": "Cost at rest",
+          "craft": 8.0,
+          "fit": 8.5,
+          "weight": 3,
+          "weight_why": "'Token-frugal' is in the pitch.",
+          "craft_note": "The change check uses repo metadata and alert cursors only (picket/prefilter.py:67-98); the review step uses no model (picket/review.py:20-37); the audit sprint is gated per repo per dimension (picket/audit_ledger.py:1-11). No measured numbers for API calls or tokens per run.",
+          "fit_note": "Matches 'costs nothing at rest' by design; not yet shown with numbers.",
+          "evidence": [
+            "picket/prefilter.py:67",
+            "picket/review.py:20",
+            "picket/audit_ledger.py:1"
+          ],
+          "planned": "Same design, plus a measured calls-per-run figure.",
+          "v1": [
+            {
+              "id": "no-model-at-rest",
+              "text": "No model call when nothing changed",
+              "met": true
+            },
+            {
+              "id": "measured",
+              "text": "A measured API-call and token figure is published",
+              "met": false
+            }
+          ],
+          "next": "Measure on a real install (measured).",
+          "cost": "M",
+          "round_target": "deferred",
+          "confidence": "high"
+        }
+      ]
+    },
+    {
+      "id": "showcase",
+      "name": "Showcase readiness",
+      "why": "The bar: a hiring reviewer at an AI lab opens this cold from the portfolio.",
+      "categories": [
+        {
+          "id": "story",
+          "name": "Story for a cold reviewer",
+          "craft": 7.5,
+          "fit": 7.0,
+          "weight": 5,
+          "weight_why": "The portfolio exists for this reader.",
+          "craft_note": "ARCHITECTURE.md lays out the design (passes, tier order, gate table, data flow) and examples/scan-walkthrough/README.md walks one diff through all three tiers. The README (README.md:1-28) still pitches only Layers 1 and 2 and links neither.",
+          "fit_note": "The material a lab reviewer wants now exists, one click deeper than it should be.",
+          "evidence": [
+            "ARCHITECTURE.md",
+            "examples/scan-walkthrough/README.md",
+            "README.md:1"
+          ],
+          "planned": "README to architecture to worked example in three clicks, each true at HEAD.",
+          "v1": [
+            {
+              "id": "design-doc",
+              "text": "The design is written up in one place",
+              "met": true
+            },
+            {
+              "id": "example",
+              "text": "A worked example shows tiering on real output",
+              "met": true
+            },
+            {
+              "id": "readme-links",
+              "text": "The README links both",
+              "met": false
+            }
+          ],
+          "next": "After PR #6: readme-links.",
+          "cost": "S",
+          "round_target": "R2",
+          "confidence": "medium"
+        },
+        {
+          "id": "evidence",
+          "name": "Evidence it works",
+          "craft": 7.5,
+          "fit": 7.0,
+          "weight": 4,
+          "weight_why": "Claims without output are what a reviewer discounts first.",
+          "craft_note": "examples/scan-walkthrough/ holds a synthetic delta, the real picket.review output and the real dry-run picket.apply output, with regeneration commands; tests/test_example_walkthrough.py fails if they drift. Building it found and fixed a real tiering bug. Still synthetic: no measured run on real repos.",
+          "fit_note": "Shows a finding moving through every tier; a real-world run with numbers would make it stronger.",
+          "evidence": [
+            "examples/scan-walkthrough/review.json",
+            "examples/scan-walkthrough/apply-dry-run.json",
+            "tests/test_example_walkthrough.py"
+          ],
+          "planned": "A checked-in example run from diff to action, regenerated and verified by a test.",
+          "v1": [
+            {
+              "id": "example-run",
+              "text": "A synthetic delta and the real review and apply output are checked in",
+              "met": true
+            },
+            {
+              "id": "regenerable",
+              "text": "The example says how to regenerate it",
+              "met": true
+            },
+            {
+              "id": "tested",
+              "text": "A test fails if the example goes stale",
+              "met": true
+            }
+          ],
+          "next": "Add a redacted digest from a real dry run on the owner's own repos, if the owner approves.",
+          "cost": "S",
+          "round_target": "R2",
+          "confidence": "high"
+        },
+        {
+          "id": "license",
+          "name": "License and attribution",
+          "craft": 9.0,
+          "fit": 9.0,
+          "weight": 2,
+          "weight_why": "Needed for a template repo; a solved problem.",
+          "craft_note": "MIT LICENSE with year and holder (LICENSE:1-3); README states it (README.md:95-97).",
+          "fit_note": "A template people copy needs a clear license, and has one.",
+          "evidence": [
+            "LICENSE",
+            "README.md:95"
+          ],
+          "planned": "As is.",
+          "v1": [
+            {
+              "id": "license-present",
+              "text": "A license file the README names",
+              "met": true
+            }
+          ],
+          "next": "Hold the row where it is.",
+          "cost": "S",
+          "round_target": "deferred",
+          "confidence": "high"
+        },
+        {
+          "id": "hygiene",
+          "name": "Repo hygiene",
+          "craft": 7.5,
+          "fit": 7.0,
+          "weight": 3,
+          "weight_why": "A public template should read as made for strangers.",
+          "craft_note": "Comments in picket/sec_scan.py, picket/prefilter.py and tests/test_sec_scan_redaction.py no longer lean on a private instance's history; .gitignore adds .venv/ and .DS_Store (.gitignore:19-21). picket/fix_proposer.py:3, :15 and :232 still do (held for PR #6).",
+          "fit_note": "A stranger meets references they cannot follow.",
+          "evidence": [
+            "picket/sec_scan.py:14",
+            "picket/prefilter.py:212",
+            "picket/fix_proposer.py:15",
+            ".gitignore"
+          ],
+          "planned": "No stray files; every comment stands on its own.",
+          "v1": [
+            {
+              "id": "no-stray",
+              "text": "No stray or generated files tracked",
+              "met": true
+            },
+            {
+              "id": "self-contained",
+              "text": "No comment depends on private history",
+              "met": false
+            }
+          ],
+          "next": "After PR #6: self-contained in picket/fix_proposer.py.",
+          "cost": "S",
+          "round_target": "R2",
+          "confidence": "high"
+        }
+      ]
+    }
+  ]
+}
