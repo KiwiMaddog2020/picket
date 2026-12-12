@@ -110,7 +110,7 @@ class Escalator:
         if self.dry_run:
             return {"action": "would_escalate", "message": summary}
         if self.ntfy_topic:
-            # The body goes on stdin so curl never reads it as an @file reference.
+            # The body goes to curl on stdin, byte for byte.
             self.runner.run(
                 ["curl", "-fsS", "--data-binary", "@-", self.ntfy_topic], input_text=summary
             )

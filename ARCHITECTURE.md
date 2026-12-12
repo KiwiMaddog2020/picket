@@ -78,6 +78,15 @@ whole repos. Push time and alert cursors stay unset, so the next pass still
 lists the repo and reviews its open alerts. A repo that already has a checkpoint
 is never changed.
 
+## Cost at rest
+
+Measured by `tests/test_run_once_dry_run.py` against a stand-in `gh` that logs
+every call: once a repo has a full checkpoint and nothing changed, a whole
+`bin/run-once.sh` pass for it makes 8 GitHub API reads (4 for the change check:
+one repo view and three alert lists; 2 for auto-merge; 2 for orphan alerts), no
+clone, no fetch, and no model call. The diff scan never calls a model; only the
+deep-audit sprint does, and its token use is not measured yet.
+
 ## The deep-audit sprint
 
 `picket/audit_sprint.py` runs over the repos in `config/live_allowlist.txt` only.

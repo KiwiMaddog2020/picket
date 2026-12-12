@@ -167,3 +167,29 @@ def test_allowlisted_live_run_records_a_complete_checkpoint(install: dict) -> No
     assert entry["last_pushed_at"] == "2026-12-01T00:00:00Z"
     assert set(entry["last_alert_cursor"]) == {"code_scanning", "dependabot", "secret_scanning"}
     assert '"blocked_missing_fix_patch"' in out
+
+
+def test_a_quiet_repo_costs_four_reads_and_no_clone(install: dict) -> None:
+    """The cost-at-rest figure in ARCHITECTURE.md: measured here, call by call."""
+    (install["work"] / "config" / "repos.txt").write_text("octocat/example\n", encoding="utf-8")
+    (install["work"] / "config" / "live_allowlist.txt").write_text(
+        "octocat/example\n", encoding="utf-8"
+    )
+    run_once(install, "--live", "--execute", "--write-checkpoint")  # records a full checkpoint
+    install["log"].write_text("", encoding="utf-8")
+
+    out = run_once(install)
+
+    assert "Picket: no changed repos to scan." in out
+    calls = gh_calls(install)
+    change_check = [c for c in calls if c[:2] == ["repo", "view"] or c[0] == "api"][:4]
+    assert [c[0] if c[0] == "api" else c[:2] for c in change_check] == [
+        ["repo", "view"],
+        "api",
+        "api",
+        "api",
+    ]
+    # Whole pass for one quiet, allowlisted repo: 4 change-check reads, 2 for
+    # auto-merge (search, PR list), 2 for orphan alerts (alerts, PR list).
+    assert len(calls) == 8
+    assert not any(c[:2] == ["repo", "clone"] for c in calls)
