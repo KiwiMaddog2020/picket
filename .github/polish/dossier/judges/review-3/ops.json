@@ -1,0 +1,100 @@
+{
+  "snap": "review-3",
+  "area": "ops",
+  "judge": "Polish rater, round 2",
+  "model": "Claude",
+  "src": ".github/polish/POLISH_2026-12-12_picket_round2.md",
+  "rows": [
+    {
+      "id": "ops.first-run",
+      "quality": 73,
+      "vision": 0,
+      "why": "Polish craft 7.5, fit 7.0, weight 5. python3 -m picket.seed records each unseeded repo's current head (dry run unless --write; never moves an existing checkpoint; alert cursors left unset so open alerts are still reviewed) (picket/seed.py:39-63). picket/delta.py clones into state/repos/ on first use (picket/delta.py:54-67) and diffs to the fetched remote head. A skipped repo prints the seed command (bin/run-once.sh:27-33). Pinned by tests/test_seed.py, tests/test_delta.py and tests/test_run_once_dry_run.py. A fresh install works after one documented step (SETUP.md:51-65); the README quickstart does not show that step yet, and seeding baselines at the current head rather than scanning history (a choice documented in ARCHITECTURE.md, First run).",
+      "next": "After PR #6: add the seed step to the README quickstart. Owner check: baseline-at-head is the chosen first-run policy.",
+      "confidence": "high",
+      "evidence": [
+        "picket/seed.py:39",
+        "picket/delta.py:54",
+        "bin/run-once.sh:27",
+        "SETUP.md:51"
+      ],
+      "v1": {
+        "seed-path": true,
+        "clone-path": true,
+        "documented": true
+      },
+      "checks": {
+        "baseline-policy": "met; the policy itself is an owner check"
+      }
+    },
+    {
+      "id": "ops.schedule",
+      "quality": 58,
+      "vision": 0,
+      "why": "Polish craft 6.0, fit 5.5, weight 3. Unchanged: the Action skips cleanly with no App (.github/workflows/picket.yml:39-43) and keeps state/ off the public runner (.github/workflows/picket.yml:49-53), so every scheduled run starts unseeded and the diff scan skips each repo there, now with the reason printed. A launchd template is shadow by default (infra/com.example.picket-audit.plist). Still cannot scan incrementally from the cloud; ARCHITECTURE.md now tells the user to run the diff scan locally or keep state private.",
+      "next": "Owner design call on state-persists (private cache or local schedule only).",
+      "confidence": "high",
+      "evidence": [
+        ".github/workflows/picket.yml:39",
+        ".github/workflows/picket.yml:49",
+        "infra/com.example.picket-audit.plist",
+        "ARCHITECTURE.md:123"
+      ],
+      "v1": {
+        "clean-skip": true,
+        "state-persists": false
+      }
+    },
+    {
+      "id": "ops.config",
+      "quality": 90,
+      "vision": 0,
+      "why": "Polish craft 9.0, fit 9.0, weight 3. config.example.env explains every key; ARCHITECTURE.md now lists every PICKET_* variable, the passes that read it and its meaning in one table, including the path overrides read only by the shell wrappers (bin/changed_repos.sh:5-6, bin/fetch_delta.sh:5-6). picket.seed defaults --owner to PICKET_OWNER like the other passes. One env file, one table that says who reads what.",
+      "next": "Hold.",
+      "confidence": "high",
+      "evidence": [
+        "ARCHITECTURE.md",
+        "config.example.env:14",
+        "picket/seed.py"
+      ],
+      "v1": {
+        "example-complete": true,
+        "env-consistent": true
+      }
+    },
+    {
+      "id": "ops.notify",
+      "quality": 85,
+      "vision": 0,
+      "why": "Polish craft 8.5, fit 8.5, weight 2. Dry runs record what would be sent and send nothing (picket/apply.py:71-101); eight tests (tests/test_apply_and_escalate.py). See private notes. Delivers the 'nudge only when needed' promise; see private notes.",
+      "next": "Hold.",
+      "confidence": "medium",
+      "evidence": [
+        "picket/apply.py:71",
+        "picket/apply.py:112",
+        "tests/test_apply_and_escalate.py"
+      ],
+      "v1": {
+        "dry-silent": true,
+        "owner-item": true
+      }
+    },
+    {
+      "id": "ops.cost",
+      "quality": 88,
+      "vision": 0,
+      "why": "Polish craft 9.0, fit 8.5, weight 3. The change check reads metadata and alert cursors only (picket/prefilter.py:75-106); review uses no model. Round 1 rated this 8.0 while a gap made it untrue in practice: review dropped push time and alert cursors, so a live run never recorded them and every repo with alerts was re-listed each pass. Now carried through (picket/review.py:45-49). Measured: tests/test_run_once_dry_run.py counts 8 GitHub reads, no clone and no model call for a whole pass over a quiet repo, published in ARCHITECTURE.md (Cost at rest). 'Costs nothing at rest' holds and is shown with a number for the diff scan; the audit sprint's token use is still unmeasured, so the objective stays open.",
+      "next": "Measure the audit sprint's model tokens on a real install (measured).",
+      "confidence": "high",
+      "evidence": [
+        "tests/test_run_once_dry_run.py",
+        "picket/review.py:45",
+        "ARCHITECTURE.md"
+      ],
+      "v1": {
+        "no-model-at-rest": true,
+        "measured": false
+      }
+    }
+  ]
+}

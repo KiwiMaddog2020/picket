@@ -72,7 +72,14 @@
           "text": "States the known gaps honestly"
         }
       ],
-      "craft": []
+      "craft": [],
+      "own": [
+        {
+          "id": "citations-checked",
+          "text": "Every file:line citation is checked by a test",
+          "how": "tests/test_architecture_doc.py maps each citation to the code it must hold"
+        }
+      ]
     },
     "docs.site": {
       "v1": [
@@ -339,7 +346,14 @@
           "text": "The gap is written down until it is fixed"
         }
       ],
-      "craft": []
+      "craft": [],
+      "own": [
+        {
+          "id": "baseline-policy",
+          "text": "The first-run policy is stated where users meet it",
+          "how": "ARCHITECTURE.md First run and SETUP.md step 4 say seeding baselines at the current head and that open alerts are still reviewed"
+        }
+      ]
     },
     "ops.schedule": {
       "v1": [
