@@ -48,7 +48,23 @@ cp config.example.env ~/.config/picket/.env   # then edit it: App ID + your user
 
 Never commit the `.pem` or the `.env` — they are gitignored by default.
 
-## 4. (Optional) Run it from GitHub Actions
+## 4. Seed your repos once
+
+The diff scan compares each repo with the commit it saw last time, so a repo it
+has never seen needs a starting point. Record each repo's current head once
+(local state only; nothing is written to GitHub):
+
+```sh
+set -a; . ~/.config/picket/.env; set +a
+python3 bin/gh_app_token.py --exec python3 -m picket.seed --owner "$PICKET_OWNER"           # preview
+python3 bin/gh_app_token.py --exec python3 -m picket.seed --owner "$PICKET_OWNER" --write   # record
+```
+
+From then on the scan reviews only new commits, plus each repo's open alerts.
+Until you seed, `bin/run-once.sh` skips the diff scan for that repo and says so.
+See [ARCHITECTURE.md](ARCHITECTURE.md#first-run) for what seeding does and does not cover.
+
+## 5. (Optional) Run it from GitHub Actions
 
 If you want the scheduled `.github/workflows/picket.yml` to run, add two
 repository secrets under **Settings → Secrets and variables → Actions**:
@@ -56,7 +72,7 @@ repository secrets under **Settings → Secrets and variables → Actions**:
 - `PICKET_APP_ID` — the numeric App ID
 - `PICKET_APP_KEY` — the full contents of the `.pem`
 
-## 5. (Optional) The deep-audit sprint
+## 6. (Optional) The deep-audit sprint
 
 `bin/audit-sprint.sh` drafts fixes with the `claude` CLI (Claude Code), so
 install it and sign it in on the machine that runs the sprint. The diff scan,

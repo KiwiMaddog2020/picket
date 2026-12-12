@@ -8,8 +8,9 @@ this commit, and `tests/test_example_walkthrough.py` fails if they ever drift.
 ## The input: `delta.json`
 
 The shape `picket.delta` writes for one repo: the base and head commits, the
-changed files, the unified diff and any open alerts. This diff makes four
-changes:
+push time, the changed files, the unified diff, any open alerts and the newest
+alert per kind (the review carries the last three through so a live run can
+write a complete checkpoint). This diff makes four changes:
 
 | Change | File | What Picket sees |
 |---|---|---|

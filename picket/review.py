@@ -1,3 +1,10 @@
+"""Turn fetched deltas into tiered findings. No model, no network, no writes.
+
+Reads each ``state/deltas/<repo>.json``, scans the added lines and alert
+payloads (:mod:`picket.sec_scan`), tiers every finding (:mod:`picket.tiers`) and
+prints one review per delta as JSON for :mod:`picket.apply`.
+"""
+
 from __future__ import annotations
 
 import argparse
@@ -27,7 +34,7 @@ def review_delta(delta: dict[str, Any]) -> dict[str, Any]:
         str(kind): payload if isinstance(payload, list) else [] for kind, payload in alerts.items()
     }
     findings = [annotate_finding(finding) for finding in scan_delta(repo, patch, normalized_alerts)]
-    return {
+    review = {
         "repo": repo,
         "base_sha": delta.get("base_sha"),
         "head_sha": delta.get("head_sha"),
@@ -35,6 +42,12 @@ def review_delta(delta: dict[str, Any]) -> dict[str, Any]:
         "findings": findings,
         "proposal": proposal_for_findings(findings),
     }
+    # Carried through so picket.apply can write a complete checkpoint and find
+    # the local clone; absent from older deltas, so only copied when present.
+    for key in ("pushed_at", "alert_cursors", "repo_dir"):
+        if delta.get(key):
+            review[key] = delta[key]
+    return review
 
 
 def proposal_for_findings(findings: list[dict[str, Any]]) -> str:
@@ -51,8 +64,18 @@ def proposal_for_findings(findings: list[dict[str, Any]]) -> str:
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="Review fetched deltas in dry-run mode.")
     parser.add_argument("delta", nargs="+", help="Delta JSON file(s) from fetch_delta.sh")
-    parser.add_argument("--json", action="store_true", default=True)
-    parser.add_argument("--dry-run", action="store_true", default=True)
+    parser.add_argument(
+        "--json",
+        action="store_true",
+        default=True,
+        help="accepted for compatibility; output is always JSON",
+    )
+    parser.add_argument(
+        "--dry-run",
+        action="store_true",
+        default=True,
+        help="accepted for compatibility; this step never writes",
+    )
     return parser
 
 
@@ -66,4 +89,3 @@ def main(argv: list[str] | None = None) -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
-

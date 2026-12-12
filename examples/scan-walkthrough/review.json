@@ -1,5 +1,10 @@
 [
   {
+    "alert_cursors": {
+      "code_scanning": "",
+      "dependabot": "",
+      "secret_scanning": ""
+    },
     "base_sha": "0000000000000000000000000000000000000001",
     "dry_run": true,
     "findings": [
@@ -64,6 +69,8 @@
     ],
     "head_sha": "0000000000000000000000000000000000000002",
     "proposal": "Escalate tier-3 findings; do not write to the repo.",
-    "repo": "example-org/example-app"
+    "pushed_at": "2026-12-01T12:00:00Z",
+    "repo": "example-org/example-app",
+    "repo_dir": "state/repos/example-org__example-app"
   }
 ]
