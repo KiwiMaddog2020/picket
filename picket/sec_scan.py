@@ -21,7 +21,9 @@ SECRET_LINE = re.compile(
     r"(['\"][^'\"]{8,}|(?=[A-Za-z0-9_/+-]*[0-9])[A-Za-z0-9_/+-]{16,})"
 )
 DANGEROUS_LINE = re.compile(r"(?i)(eval\(|exec\(|shell\s*=\s*true|pickle\.loads)")
-SEMVER = re.compile(r"(?P<name>[A-Za-z0-9_.-]+).{0,8}v?(?P<version>\d+\.\d+\.\d+)")
+# The gap between name and version is lazy (.{0,8}?) so it never swallows the
+# leading digits of a multi-digit major: "^17.0.2" must read as 17.0.2, not 7.0.2.
+SEMVER = re.compile(r"(?P<name>[A-Za-z0-9_.-]+).{0,8}?v?(?P<version>\d+\.\d+\.\d+)")
 
 
 @dataclass(frozen=True)
