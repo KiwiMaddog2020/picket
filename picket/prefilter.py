@@ -209,7 +209,7 @@ def collect_snapshots(client: GhClient, repos: list[str]) -> list[RepoSnapshot]:
             snapshots.append(snapshot_repo(client, repo))
         except (subprocess.CalledProcessError, json.JSONDecodeError, ValueError) as exc:
             # One unreachable repo (renamed, deleted, permission) must not kill
-            # the sweep across the other 44.
+            # the sweep across all the others.
             print(
                 f"picket: warning: skipping {repo} ({type(exc).__name__}: {exc})",
                 file=sys.stderr,

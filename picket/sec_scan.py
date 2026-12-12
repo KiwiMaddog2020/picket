@@ -11,13 +11,13 @@ from picket.tiers import normalize_update_type
 SECRET_LINE = re.compile(
     r"(?i)(api[_-]?key|access[_-]?token|secret|password|private[_-]?key)"
     r"[A-Z0-9_-]*\s*[:=]\s*"
-    # quoted value (8+) OR a bare unquoted value: bare env/CI syntax like
-    # `api_key=AKIA1...` the scanner used to miss entirely (redact._BARE masks such
-    # a value, but only AFTER a finding exists). The bare arm is deliberately
-    # tighter than security-bot's port: 16+ chars, MUST contain a digit, and no
-    # dots, so it does NOT flag ordinary code like `password = request.POST`,
+    # quoted value (8+) OR a bare unquoted value, as in env or CI syntax
+    # (`api_key=<value>`), which a quoted-only pattern misses entirely
+    # (redact._BARE masks such a value, but only AFTER a finding exists). The bare
+    # arm is deliberately tight: 16+ chars, MUST contain a digit, and no dots, so
+    # it does NOT flag ordinary code like `password = request.POST`,
     # `api_key = settings.API_KEY`, or `secret = get_secret_value()` that a plain
-    # length threshold would (Codex false-positive finding, 2026-07-03).
+    # length threshold would (see test_ordinary_code_references_are_not_flagged).
     r"(['\"][^'\"]{8,}|(?=[A-Za-z0-9_/+-]*[0-9])[A-Za-z0-9_/+-]{16,})"
 )
 DANGEROUS_LINE = re.compile(r"(?i)(eval\(|exec\(|shell\s*=\s*true|pickle\.loads)")
