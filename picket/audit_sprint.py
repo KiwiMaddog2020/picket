@@ -178,9 +178,7 @@ def run_sprint(
         fix_kwargs["drafter"] = drafter
     if self_checker is not None:
         fix_kwargs["self_checker"] = self_checker
-    report = propose_fixes(
-        all_findings, client=client, runner=runner, shadow=shadow, **fix_kwargs
-    )
+    report = propose_fixes(all_findings, client=client, runner=runner, shadow=shadow, **fix_kwargs)
     save_ledger(ledger_path, ledger)
 
     audited = [item["repo"] for item in this_sprint]
@@ -204,17 +202,44 @@ def run_sprint(
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="Run a rolling deep-audit sprint.")
-    parser.add_argument("--live-allowlist", default="config/live_allowlist.txt")
-    parser.add_argument("--ledger", default="state/audit-ledger.json")
-    parser.add_argument("--sprint-index", type=int, default=None)
+    parser.add_argument(
+        "--live-allowlist",
+        default="config/live_allowlist.txt",
+        help="the repos the sprint covers, one per line",
+    )
+    parser.add_argument(
+        "--ledger",
+        default="state/audit-ledger.json",
+        help="audit ledger file (what was audited, when, at which hash)",
+    )
+    parser.add_argument(
+        "--sprint-index",
+        type=int,
+        default=None,
+        help="which rotation slice to run (default: derived from the date)",
+    )
     parser.add_argument("--deep", action="store_true", help="content-sweep where scanning is off")
-    parser.add_argument("--shadow", dest="shadow", action="store_true", default=True)
+    parser.add_argument(
+        "--shadow",
+        dest="shadow",
+        action="store_true",
+        default=True,
+        help="propose fixes but open no PR (the default)",
+    )
     parser.add_argument(
         "--go-live", dest="shadow", action="store_false", help="actually open/merge fix PRs"
     )
     parser.add_argument("--no-notify", action="store_true", help="compute but do not send a digest")
-    parser.add_argument("--ntfy-topic", default=os.environ.get("PICKET_NTFY_TOPIC"))
-    parser.add_argument("--escalate-cmd", default=os.environ.get("PICKET_ESCALATE_CMD"))
+    parser.add_argument(
+        "--ntfy-topic",
+        default=os.environ.get("PICKET_NTFY_TOPIC"),
+        help="ntfy URL for the digest ping (default: $PICKET_NTFY_TOPIC)",
+    )
+    parser.add_argument(
+        "--escalate-cmd",
+        default=os.environ.get("PICKET_ESCALATE_CMD"),
+        help="command run with the summary as its argument (default: $PICKET_ESCALATE_CMD)",
+    )
     return parser
 
 

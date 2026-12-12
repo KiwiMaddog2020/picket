@@ -13,6 +13,7 @@ For setup see [SETUP.md](SETUP.md). For one diff traced end to end, see
 | Pass | Entry point | When | Writes by default? |
 |---|---|---|---|
 | Layer 1: Dependabot everywhere | the `gh api` loop in the README | once, by hand | GitHub settings only |
+| Seed new repos | `python3 -m picket.seed` | once per new repo | no (dry run; `--write` writes local state only) |
 | Diff scan | `bin/run-once.sh` | on a schedule | no (dry run) |
 | Trusted-author auto-merge | `python3 -m picket.automerge` (also called by `run-once.sh`) | every pass | no (dry run) |
 | Orphaned-alert check | `python3 -m picket.orphan_alerts` (also called by `run-once.sh`) | every pass | no (read-only; escalates only with `--execute`) |
@@ -25,23 +26,26 @@ the App and runs the command with it as `GH_TOKEN`.
 
 ```
 bin/changed_repos.sh  ->  picket/prefilter.py   which repos changed? (metadata + alert cursors, no clone, no model)
-bin/fetch_delta.sh    ->  picket/delta.py       base..HEAD diff and open alerts for one repo -> state/deltas/<repo>.json
+bin/fetch_delta.sh    ->  picket/delta.py       last_sha..remote head diff and open alerts -> state/deltas/<repo>.json
 python3 -m picket.review  (picket/review.py)    scan added lines (picket/sec_scan.py), tier each finding (picket/tiers.py)
 python3 -m picket.apply   (picket/apply.py)     per tier: PR, PR for review, or escalate; write the checkpoint
 ```
 
 - **prefilter** compares each repo's `pushedAt`, default-branch head and newest
-  alert per kind against `state/checkpoints.json` (`picket/prefilter.py:67`).
-  Unchanged repos cost one metadata call and nothing else.
-- **delta** diffs the last checkpointed commit to HEAD in a local clone and
-  collects open code-scanning, Dependabot and secret-scanning alerts
-  (`picket/delta.py:36`).
+  alert per kind against `state/checkpoints.json` (`picket/prefilter.py:75`).
+  Unchanged repos cost one metadata call and three alert reads.
+- **delta** clones the repo into `state/repos/` the first time it needs it,
+  fetches the remote's default branch, diffs the last checkpointed commit to that
+  head, and collects open code-scanning, Dependabot and secret-scanning alerts
+  (`picket/delta.py:70`). It records the push time and the newest alert per kind,
+  which the review carries through so a live run can write a complete checkpoint.
+  Secret-scanning alerts are requested without their values.
 - **sec_scan** reads only added lines. It flags dependency bumps in known
   manifest files, secret-looking assignments, and a few dangerous calls (`eval(`,
   `exec(`, `shell=True`, `pickle.loads`), and turns alert payloads into findings
   (`picket/sec_scan.py`). Secret values are masked before they are stored
   (`picket/redact.py`).
-- **tiers** decides each finding's tier (`picket/tiers.py:99`), in this order:
+- **tiers** decides each finding's tier (`picket/tiers.py:124`), in this order:
   1. a secret or credential: tier 3, never written to;
   2. a path that looks like auth or payment code: tier 3, never written to;
   3. a dependency bump: tier 1 if patch or minor (an auto-merge candidate), else tier 2;
@@ -53,7 +57,26 @@ python3 -m picket.apply   (picket/apply.py)     per tier: PR, PR for review, or 
   it counts as auth). That is the safe direction.
 - **apply** opens a branch and PR for tier 1 and 2 (labels `picket`, the tier,
   and `needs-review` for tier 2), enables auto-merge on green CI only for tier-1
-  auto-merge candidates, and escalates tier 3 (`picket/apply.py:238`).
+  auto-merge candidates, and escalates tier 3 (`picket/apply.py:293`). Before it
+  applies a fix patch it runs `git apply --check` and refuses a patch that
+  touches a file the finding does not name.
+
+## First run
+
+A repo Picket has never seen has no checkpoint, so there is no commit to diff
+from and `picket/delta.py` refuses it; `bin/run-once.sh` prints the reason and
+the command that fixes it. Seed once:
+
+```sh
+python3 -m picket.seed --repo octocat/example          # dry run: shows what it would record
+python3 -m picket.seed --write                         # every repo in config/repos.txt
+```
+
+Seeding records only each repo's current default-branch head (`picket/seed.py:39`).
+Code already on the branch is not diff-scanned; the deep-audit sprint covers
+whole repos. Push time and alert cursors stay unset, so the next pass still
+lists the repo and reviews its open alerts. A repo that already has a checkpoint
+is never changed.
 
 ## The deep-audit sprint
 
@@ -78,20 +101,26 @@ python3 -m picket.apply   (picket/apply.py)     per tier: PR, PR for review, or 
 
 | Gate | Where |
 |---|---|
-| A repo write needs `--live`, `--execute` and the repo in the allowlist | `picket/apply.py:142` |
+| A repo write needs `--live`, `--execute` and the repo in the allowlist | `picket/apply.py:159` |
 | The allowlist ships empty | `config/live_allowlist.txt` |
-| Tier 3 never writes; it only escalates | `picket/apply.py:257`, `picket/tiers.py:99` |
-| Checkpoints are written only on a live run with `--write-checkpoint` | `picket/apply.py:311` |
-| Auto-merge needs a trusted author, not a draft, not a fork, a clean merge state and no sensitive path | `picket/automerge.py:93` |
-| Auto-merge uses the same allowlist and dry-run default | `picket/automerge.py:198` |
-| The audit sprint is shadow by default (`--go-live` to act) and covers allowlisted repos only | `picket/audit_sprint.py:132`, `picket/audit_sprint.py:211` |
-| A drafted fix that fails the second check becomes an escalation, not a PR | `picket/fix_proposer.py:229` |
-| Notifications are recorded but not sent in a dry run | `picket/apply.py:63` |
+| Tier 3 never writes; it only escalates | `picket/apply.py:312`, `picket/tiers.py:124` |
+| A fix patch must pass `git apply --check` and touch only the files its finding names | `picket/apply.py:209` |
+| Only a tier-1 finding gets auto-merge, whatever else the finding says | `picket/apply.py:273` |
+| Checkpoints are written only on a live run with `--write-checkpoint` | `picket/apply.py:366` |
+| Auto-merge needs a trusted author, not a draft, not a fork, a clean merge state, a complete file list and no sensitive path | `picket/automerge.py:97` |
+| Auto-merge merges only the head commit it evaluated | `picket/automerge.py:233` |
+| Auto-merge uses the same allowlist and dry-run default | `picket/automerge.py:216` |
+| The audit sprint is shadow by default (`--go-live` to act) and covers allowlisted repos only | `picket/audit_sprint.py:125`, `picket/audit_sprint.py:132` |
+| A drafted fix that fails the second check becomes an escalation, not a PR | `picket/fix_proposer.py:230` |
+| Notifications are recorded but not sent in a dry run | `picket/apply.py:71` |
 | CI never uploads `state/` from the public repo | `.github/workflows/picket.yml:49` |
 
 The tests pin each of these: see `tests/test_apply_and_escalate.py`,
-`tests/test_automerge.py`, `tests/test_tiers.py`, `tests/test_fix_proposer.py`
-and `tests/test_example_walkthrough.py`.
+`tests/test_automerge.py`, `tests/test_tiers.py`, `tests/test_fix_proposer.py`,
+`tests/test_example_walkthrough.py` and `tests/test_run_once_dry_run.py`, which
+runs `bin/run-once.sh` end to end against a stand-in `gh` and checks that a pass
+without an allowlisted repo makes no write call. `tests/test_architecture_doc.py`
+fails if a `file:line` reference on this page stops pointing at its code.
 
 ## What leaves your machine
 
@@ -102,27 +131,41 @@ and `tests/test_example_walkthrough.py`.
 - If configured: Telegram messages and ntfy pings with a one-line summary of what
   needs you.
 
-Secret values found by the scan are masked in stored state and in notifications.
-A file sent for drafting is sent as it is in the repo.
+Secret values found by the scan are masked in stored findings and in
+notifications. A file sent for drafting is sent as it is in the repo. Tokens
+(the App JWT, the Telegram bot URL) are passed to `curl` on stdin, not on its
+command line.
 
 ## State on disk
 
 All under `state/` (gitignored): `checkpoints.json` (last seen commit, push time
-and alert cursor per repo), `deltas/` (one delta per changed repo per run),
-`review.json`, and `audit-ledger.json`. Configuration lives in
-`~/.config/picket/.env` (see `config.example.env`).
+and alert cursor per repo), `repos/` (one clone per scanned repo, made on first
+use), `deltas/` (one delta per changed repo per run, readable by its owner only),
+`review.json`, and `audit-ledger.json`.
+
+## Configuration
+
+Every setting is an environment variable, loaded from `~/.config/picket/.env`
+(copy `config.example.env`). A flag of the same name overrides it.
+
+| Variable | Used by | Meaning |
+|---|---|---|
+| `PICKET_OWNER` | `bin/changed_repos.sh`, seed, automerge, token | the account whose repos Picket watches |
+| `PICKET_APP_ID`, `PICKET_APP_KEY` | `bin/gh_app_token.py` | the GitHub App and the path to its private key |
+| `PICKET_APP_INSTALLATION_ID` | `bin/gh_app_token.py` | optional; found from the owner when unset |
+| `PICKET_TRUSTED_PR_AUTHORS` | automerge | comma-separated logins; default `dependabot[bot]` |
+| `PICKET_NTFY_TOPIC` | apply, orphan alerts, audit sprint | optional ntfy URL for loud pings |
+| `PICKET_ESCALATE_CMD` | apply, orphan alerts, audit sprint | optional command run with the summary |
+| `PICKET_TELEGRAM_BOT_TOKEN`, `PICKET_TELEGRAM_CHAT_ID` | apply, orphan alerts, audit sprint | optional Telegram heads-up |
+| `PICKET_CHECKPOINT`, `PICKET_DELTA_DIR`, `PICKET_REPOS_FILE` | `bin/changed_repos.sh`, `bin/fetch_delta.sh` | override the default `state/` and `config/` paths |
+| `GH_BIN` | shell wrappers | path to the `gh` CLI |
 
 ## Known gaps
 
-- **First run of the diff scan.** A repo with no checkpoint is listed as changed,
-  but `picket/delta.py:45` refuses it because there is no base commit to diff
-  from, and it reads a local clone under `state/repos/` that no script creates.
-  Dry runs never write checkpoints. So on a fresh install the diff scan skips
-  every repo; the auto-merge and orphan passes still run. A seeding step is
-  planned.
 - **The scheduled Action.** `.github/workflows/picket.yml` keeps `state/` off the
-  public runner, so checkpoints do not persist between scheduled runs and each run
-  meets the first-run gap. Run the diff scan locally, or keep state somewhere
-  private.
+  public runner, so checkpoints do not persist between scheduled runs and each
+  run starts unseeded: the diff scan skips every repo there, while the
+  auto-merge and orphan passes still run. Run the diff scan locally, or keep
+  state somewhere private.
 - **Python version.** CI runs 3.12, the README asks for 3.11+, and ruff targets
   3.9. One floor is planned.

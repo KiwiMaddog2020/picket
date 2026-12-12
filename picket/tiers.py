@@ -1,3 +1,12 @@
+"""Decide how much autonomy each finding gets: the core of Picket's safety model.
+
+Tier 1 may get a PR that merges itself on green CI; tier 2 gets a PR labelled
+``needs-review``; tier 3 is never written to, only escalated. The rules run in a
+fixed order and the first match wins (see :func:`classify_finding`). Anything the
+rules do not recognise lands in tier 2, so an unknown input always reaches a
+person.
+"""
+
 from __future__ import annotations
 
 from collections.abc import Mapping
@@ -60,6 +69,12 @@ def _combined_text(finding: Mapping[str, Any]) -> str:
 
 
 def normalize_update_type(value: Any) -> str:
+    """Map Dependabot's and the scanner's spellings to "patch", "minor" or "major".
+
+    ``version-update:semver-minor``, ``semver_minor`` and ``minor`` all become
+    "minor". Anything else is returned lower-cased, so it never matches the
+    tier-1 set and falls through to tier 2.
+    """
     text = _lower(value).replace("version-update:", "").replace("_", "-")
     if text in PATCH_MINOR or text in MAJOR:
         return text.replace("semver-", "")
@@ -73,6 +88,11 @@ def normalize_update_type(value: Any) -> str:
 
 
 def touches_auth_or_payment(finding: Mapping[str, Any]) -> str | None:
+    """ "auth" or "payment" if the finding is flagged so, or its path contains a marker.
+
+    The path match is a plain substring test, so it over-matches (a path with
+    "author" in it reads as auth). That errs toward tier 3, the safe direction.
+    """
     if finding.get("touches_auth"):
         return "auth"
     if finding.get("touches_payment"):
@@ -87,6 +107,11 @@ def touches_auth_or_payment(finding: Mapping[str, Any]) -> str | None:
 
 
 def is_secret_finding(finding: Mapping[str, Any]) -> bool:
+    """True for an explicit secret flag, a secret kind, or a secret word anywhere in it.
+
+    Matches across kind, source, title, message, path, evidence and tags, so a
+    finding that only mentions a password in its title still counts.
+    """
     if finding.get("secret") is True:
         return True
     kind = _lower(finding.get("kind"))
@@ -97,6 +122,19 @@ def is_secret_finding(finding: Mapping[str, Any]) -> bool:
 
 
 def classify_finding(finding: Mapping[str, Any]) -> TierDecision:
+    """Return the tier for one finding. The first rule that matches wins.
+
+    1. Secret or credential: tier 3, no repo write (rotation is a person's job).
+    2. Auth- or payment-touching path: tier 3, no repo write.
+    3. Dependency update: tier 1 and an auto-merge candidate if patch or minor;
+       tier 2 if major or unknown.
+    4. Code-scanning finding: tier 2.
+    5. Explicitly low-risk config: tier 1, but never an auto-merge candidate.
+    6. Anything else: tier 2.
+
+    Rules 1 and 2 come first so a dependency bump inside an auth path still
+    escalates.
+    """
     if is_secret_finding(finding):
         return TierDecision(
             tier=Tier.TIER_3,
@@ -142,6 +180,7 @@ def classify_finding(finding: Mapping[str, Any]) -> TierDecision:
 
 
 def annotate_finding(finding: Mapping[str, Any]) -> dict[str, Any]:
+    """A copy of the finding with its tier, reason and write permissions added."""
     decision = classify_finding(finding)
     annotated = dict(finding)
     annotated["tier"] = decision.tier.value

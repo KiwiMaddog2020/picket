@@ -1,3 +1,12 @@
+"""Turn a delta into raw findings. Deterministic: regexes over added lines only.
+
+Three sources feed the review step: dependency bumps in known manifest files
+(classified patch, minor or major by comparing versions), added lines that look
+like a secret assignment or a dangerous call, and the open alert payloads
+GitHub's own scanners returned. Secret evidence is masked before it is stored.
+Tiering happens later, in :mod:`picket.tiers`.
+"""
+
 from __future__ import annotations
 
 import re
@@ -34,6 +43,7 @@ class AddedLine:
 
 
 def _classify_version_change(before: str, after: str) -> str:
+    """ "major", "minor" or "patch" by the first of the three numbers that moved."""
     before_parts = [int(part) for part in before.split(".")[:3]]
     after_parts = [int(part) for part in after.split(".")[:3]]
     if after_parts[0] != before_parts[0]:
@@ -63,6 +73,7 @@ def _is_dependency_path(path: str) -> bool:
 
 
 def iter_added_lines(patch: str) -> list[AddedLine]:
+    """Every added line of a unified diff, with its file and new line number."""
     current_file = ""
     new_line: int | None = None
     added: list[AddedLine] = []
