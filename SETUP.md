@@ -56,4 +56,12 @@ repository secrets under **Settings → Secrets and variables → Actions**:
 - `PICKET_APP_ID` — the numeric App ID
 - `PICKET_APP_KEY` — the full contents of the `.pem`
 
-That's it. Head back to the [README](README.md) quickstart to do a dry run.
+## 5. (Optional) The deep-audit sprint
+
+`bin/audit-sprint.sh` drafts fixes with the `claude` CLI (Claude Code), so
+install it and sign it in on the machine that runs the sprint. The diff scan,
+auto-merge and orphan-alert passes do not need it.
+
+That's it. Head back to the [README](README.md) quickstart to do a dry run. For
+how the passes fit together, and the gates before any write, see
+[ARCHITECTURE.md](ARCHITECTURE.md).
