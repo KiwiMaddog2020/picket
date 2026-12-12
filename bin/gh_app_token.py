@@ -1,4 +1,11 @@
 #!/usr/bin/env python3
+"""Mint a short-lived GitHub App installation token and run a command with it.
+
+Signs an App JWT with the App's private key (via ``openssl``), trades it for an
+installation token, and either ``exec``s the given command with ``GH_TOKEN`` set
+or prints the token's metadata (never the token itself).
+"""
+
 from __future__ import annotations
 
 import argparse
@@ -51,20 +58,25 @@ def gh_api_json(args: list[str], *, token: str, gh_bin: str = "gh") -> Any:
     # compatibility; the resulting installation token works with gh normally.)
     path = args[0]
     method = args[args.index("-X") + 1] if "-X" in args else "GET"
+    if any(char in token for char in '"\\\n\r '):
+        raise RuntimeError("refusing a token with unexpected characters")
+    # The Authorization header goes to curl on stdin as a config line, so the
+    # token is not part of the command line.
     completed = subprocess.run(
         [
             "curl",
             "-fsS",
             "-X",
             method,
-            "-H",
-            f"Authorization: Bearer {token}",
+            "--config",
+            "-",
             "-H",
             "Accept: application/vnd.github+json",
             "-H",
             "X-GitHub-Api-Version: 2022-11-28",
             f"https://api.github.com{path}",
         ],
+        input=f'header = "Authorization: Bearer {token}"\n',
         check=True,
         capture_output=True,
         text=True,
@@ -137,12 +149,37 @@ def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         description="Mint a per-run GitHub App installation token and exec a command."
     )
-    parser.add_argument("--app-id", default=env_value("PICKET_APP_ID", "APP_ID"))
-    parser.add_argument("--key", default=env_value("PICKET_APP_KEY"))
-    parser.add_argument("--installation-id", default=env_value("PICKET_APP_INSTALLATION_ID"))
-    parser.add_argument("--owner", default=env_value("PICKET_OWNER"))
-    parser.add_argument("--gh-bin", default=os.environ.get("GH_BIN", "gh"))
-    parser.add_argument("--exec", dest="exec_command", nargs=argparse.REMAINDER)
+    parser.add_argument(
+        "--app-id",
+        default=env_value("PICKET_APP_ID", "APP_ID"),
+        help="numeric GitHub App ID (default: $PICKET_APP_ID, then $APP_ID)",
+    )
+    parser.add_argument(
+        "--key",
+        default=env_value("PICKET_APP_KEY"),
+        help="path to the App's private-key .pem (default: $PICKET_APP_KEY)",
+    )
+    parser.add_argument(
+        "--installation-id",
+        default=env_value("PICKET_APP_INSTALLATION_ID"),
+        help="installation to mint for (default: found from --owner, or the only one)",
+    )
+    parser.add_argument(
+        "--owner",
+        default=env_value("PICKET_OWNER"),
+        help="account whose installation to use (default: $PICKET_OWNER)",
+    )
+    parser.add_argument(
+        "--gh-bin",
+        default=os.environ.get("GH_BIN", "gh"),
+        help="kept for compatibility; the App calls go through curl",
+    )
+    parser.add_argument(
+        "--exec",
+        dest="exec_command",
+        nargs=argparse.REMAINDER,
+        help="run this command with GH_TOKEN set to the minted token",
+    )
     return parser
 
 
@@ -186,4 +223,3 @@ def main(argv: list[str] | None = None) -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
-

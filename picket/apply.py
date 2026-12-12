@@ -1,3 +1,11 @@
+"""Act on reviewed findings: open a PR, open a PR for review, or escalate.
+
+Every repo write needs three things at once: ``--live``, ``--execute`` and the
+repo listed in ``config/live_allowlist.txt`` (:func:`live_repo_enabled`).
+Without all three a run only records what it would do. Tier 3 never writes; it
+escalates. Checkpoints are written only on a live run with ``--write-checkpoint``.
+"""
+
 from __future__ import annotations
 
 import argparse
@@ -71,18 +79,24 @@ class Escalator:
             return {"notified": False, "reason": "dry_run"}
         if not (self.telegram_token and self.telegram_chat_id):
             return {"notified": False, "reason": "telegram_not_configured"}
+        if any(char in self.telegram_token for char in '"\\\n\r '):
+            return {"notified": False, "reason": "telegram_token_malformed"}
+        # The bot URL carries the token, so it goes to curl on stdin as a config
+        # line, not on the command line.
         self.runner.run(
             [
                 "curl",
                 "-fsS",
                 "-X",
                 "POST",
-                f"https://api.telegram.org/bot{self.telegram_token}/sendMessage",
+                "--config",
+                "-",
                 "--data-urlencode",
                 f"chat_id={self.telegram_chat_id}",
                 "--data-urlencode",
                 f"text={text}",
-            ]
+            ],
+            input_text=f'url = "https://api.telegram.org/bot{self.telegram_token}/sendMessage"\n',
         )
         return {"notified": True}
 
@@ -96,7 +110,10 @@ class Escalator:
         if self.dry_run:
             return {"action": "would_escalate", "message": summary}
         if self.ntfy_topic:
-            self.runner.run(["curl", "-fsS", "-d", summary, self.ntfy_topic])
+            # The body goes on stdin so curl never reads it as an @file reference.
+            self.runner.run(
+                ["curl", "-fsS", "--data-binary", "@-", self.ntfy_topic], input_text=summary
+            )
         if self.escalate_cmd:
             self.runner.run([self.escalate_cmd, summary])
         return {"action": "escalated", "message": summary}
@@ -151,6 +168,26 @@ def _changed_files_for_finding(finding: dict[str, Any]) -> list[str]:
     return [str(file)] if file else []
 
 
+def _patch_paths(numstat: str) -> set[str]:
+    """Paths named by ``git apply --numstat -z`` output (renames give both names)."""
+    paths: set[str] = set()
+    fields = numstat.split("\0")
+    index = 0
+    while index < len(fields):
+        entry = fields[index]
+        index += 1
+        if not entry:
+            continue
+        parts = entry.split("\t", 2)
+        if len(parts) == 3 and parts[2]:
+            paths.add(parts[2])
+        elif len(parts) == 3 and index + 1 < len(fields):
+            # A rename: the two paths follow as their own NUL-separated fields.
+            paths.update(path for path in fields[index : index + 2] if path)
+            index += 2
+    return paths
+
+
 def create_pr_for_finding(
     *,
     review: dict[str, Any],
@@ -169,16 +206,33 @@ def create_pr_for_finding(
             "reason": "live PR creation requires repo_dir and fix_patch",
         }
 
-    branch = branch_name(repo, str(review.get("head_sha") or ""), tier.value)
-    runner.run(["git", "checkout", "-B", branch], cwd=repo_dir)
-    runner.run(["git", "apply", "-"], cwd=repo_dir, input_text=str(fix_patch))
-    changed_files = _changed_files_for_finding(finding)
-    if changed_files:
-        runner.run(["git", "add", "--", *changed_files], cwd=repo_dir)
-    else:
-        changed = runner.run(["git", "diff", "--name-only"], cwd=repo_dir).splitlines()
-        if changed:
-            runner.run(["git", "add", "--", *changed], cwd=repo_dir)
+    declared = _changed_files_for_finding(finding)
+    patch_text = str(fix_patch)
+    runner.run(["git", "apply", "--check", "-"], cwd=repo_dir, input_text=patch_text)
+    touched = _patch_paths(
+        runner.run(["git", "apply", "--numstat", "-z", "-"], cwd=repo_dir, input_text=patch_text)
+    )
+    if declared and not touched <= set(declared):
+        return {
+            "action": "blocked_patch_scope",
+            "repo": repo,
+            "tier": tier.value,
+            "reason": "the patch touches files the finding does not name",
+            "files": sorted(touched - set(declared)),
+        }
+
+    head_sha = str(review.get("head_sha") or "")
+    branch = branch_name(repo, head_sha, tier.value)
+    checkout = ["git", "checkout", "-B", branch]
+    if head_sha:
+        checkout.append(head_sha)
+    runner.run(checkout, cwd=repo_dir)
+    runner.run(["git", "apply", "-"], cwd=repo_dir, input_text=patch_text)
+    to_add = declared or sorted(touched)
+    if not to_add:
+        to_add = runner.run(["git", "diff", "--name-only"], cwd=repo_dir).splitlines()
+    if to_add:
+        runner.run(["git", "add", "--", *to_add], cwd=repo_dir)
     runner.run(
         ["git", "commit", "-m", f"fix(security): {finding.get('title', 'apply fix')}"],
         cwd=repo_dir,
@@ -216,7 +270,8 @@ def create_pr_for_finding(
         "pr": pr_url,
         "branch": branch,
     }
-    if finding.get("auto_merge_candidate") is True:
+    # Only a tier-1 finding may merge itself; the flag alone is not enough.
+    if tier is Tier.TIER_1 and finding.get("auto_merge_candidate") is True:
         runner.run(["gh", "pr", "merge", pr_url, "--repo", repo, "--auto", "--squash"])
         result["auto_merge"] = "enabled_on_green_ci"
     return result
@@ -320,20 +375,59 @@ def apply_reviews(
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="Apply or escalate reviewed security deltas.")
     parser.add_argument("review", nargs="+", help="Review JSON from review_delta.py")
-    parser.add_argument("--checkpoint", default="state/checkpoints.json")
-    parser.add_argument("--live-allowlist", default="config/live_allowlist.txt")
+    parser.add_argument(
+        "--checkpoint",
+        default="state/checkpoints.json",
+        help="checkpoint file written with --write-checkpoint",
+    )
+    parser.add_argument(
+        "--live-allowlist",
+        default="config/live_allowlist.txt",
+        help="repos a live run may write to, one per line",
+    )
     parser.add_argument(
         "--live",
         action="store_true",
         help="Allow repo writes only for allowlisted repos",
     )
-    parser.add_argument("--execute", dest="dry_run", action="store_false")
-    parser.add_argument("--dry-run", dest="dry_run", action="store_true", default=True)
-    parser.add_argument("--write-checkpoint", action="store_true")
-    parser.add_argument("--ntfy-topic", default=os.environ.get("PICKET_NTFY_TOPIC"))
-    parser.add_argument("--escalate-cmd", default=os.environ.get("PICKET_ESCALATE_CMD"))
-    parser.add_argument("--telegram-token", default=os.environ.get("PICKET_TELEGRAM_BOT_TOKEN"))
-    parser.add_argument("--telegram-chat-id", default=os.environ.get("PICKET_TELEGRAM_CHAT_ID"))
+    parser.add_argument(
+        "--execute",
+        dest="dry_run",
+        action="store_false",
+        help="leave dry-run mode (writes still need --live and the allowlist)",
+    )
+    parser.add_argument(
+        "--dry-run",
+        dest="dry_run",
+        action="store_true",
+        default=True,
+        help="record what would happen and write nothing (the default)",
+    )
+    parser.add_argument(
+        "--write-checkpoint",
+        action="store_true",
+        help="on a live run, record each repo's head, push time and alert cursors",
+    )
+    parser.add_argument(
+        "--ntfy-topic",
+        default=os.environ.get("PICKET_NTFY_TOPIC"),
+        help="ntfy URL for tier-3 pings (default: $PICKET_NTFY_TOPIC)",
+    )
+    parser.add_argument(
+        "--escalate-cmd",
+        default=os.environ.get("PICKET_ESCALATE_CMD"),
+        help="command run with the summary as its argument (default: $PICKET_ESCALATE_CMD)",
+    )
+    parser.add_argument(
+        "--telegram-token",
+        default=os.environ.get("PICKET_TELEGRAM_BOT_TOKEN"),
+        help="bot token; prefer $PICKET_TELEGRAM_BOT_TOKEN over the flag",
+    )
+    parser.add_argument(
+        "--telegram-chat-id",
+        default=os.environ.get("PICKET_TELEGRAM_CHAT_ID"),
+        help="chat to notify (default: $PICKET_TELEGRAM_CHAT_ID)",
+    )
     return parser
 
 
