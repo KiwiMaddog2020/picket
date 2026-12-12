@@ -27,9 +27,9 @@
   "media": {
     "kind": "image",
     "label": "Page",
-    "title": "Picket's project page",
-    "caption": "Rendered from the repo.",
-    "from": "docs/index.html",
-    "alt": "Picket's project page: Keep every repo secure. Automatically."
+    "title": "How Picket decides",
+    "caption": "The flow from its project page: it only reads what changed, and only the safe tier acts on its own.",
+    "from": "docs/index.html, section How it works",
+    "alt": "Picket's how-it-works diagram: changed repos, just the new diff, scan and classify, then a safe fix auto-merges, a code finding opens a pull request, and a secret is alert-only."
   }
 }
