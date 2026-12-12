@@ -1,0 +1,35 @@
+{
+  "about": "What the showcase site shows for this project. Edit here; the showcase copies this file and builds its card from it. See docs/MANIFEST.md in the showcase repo.",
+  "id": "picket",
+  "name": "Picket",
+  "kind": "Security bot · public",
+  "pitch": "Automatic security for every GitHub repo, with the agent's freedom to act set in tiers.",
+  "points": [
+    "Only patch and minor dependency fixes on green CI may merge on their own.",
+    "Code findings become pull requests for review. Leaked secrets only raise an alert, because rotating them is a human call.",
+    "Runs as a least-privilege GitHub App, ships in dry-run mode with an empty allowlist, and spends nothing on repos that didn't change."
+  ],
+  "live": null,
+  "read": {
+    "label": "Overview",
+    "url": "https://kiwimaddog2020.github.io/picket/"
+  },
+  "repo": {
+    "url": "https://github.com/KiwiMaddog2020/picket",
+    "public": true
+  },
+  "code": {
+    "fn": "classify_finding()",
+    "path": "picket/tiers.py",
+    "lines": "99-124",
+    "why": "How a finding gets its tier before anything is written."
+  },
+  "media": {
+    "kind": "image",
+    "label": "Page",
+    "title": "How Picket decides",
+    "caption": "The flow from its project page: it only reads what changed, and only the safe tier acts on its own.",
+    "from": "docs/index.html, section How it works",
+    "alt": "Picket's how-it-works diagram: changed repos, just the new diff, scan and classify, then a safe fix auto-merges, a code finding opens a pull request, and a secret is alert-only."
+  }
+}
