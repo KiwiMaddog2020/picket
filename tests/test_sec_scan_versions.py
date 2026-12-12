@@ -9,9 +9,7 @@ REPO = "octocat/example"
 
 
 def bump(path: str, before: str, after: str) -> str:
-    return (
-        f"--- a/{path}\n+++ b/{path}\n@@ -1 +1 @@\n-{before}\n+{after}\n"
-    )
+    return f"--- a/{path}\n+++ b/{path}\n@@ -1 +1 @@\n-{before}\n+{after}\n"
 
 
 @pytest.mark.parametrize(
