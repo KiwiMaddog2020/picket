@@ -1,0 +1,32 @@
+{
+  "checkpoint_written": false,
+  "results": [
+    {
+      "actions": [
+        {
+          "action": "would_create_pr",
+          "repo": "example-org/example-app",
+          "tier": "tier-1"
+        },
+        {
+          "action": "would_create_pr",
+          "repo": "example-org/example-app",
+          "tier": "tier-2"
+        },
+        {
+          "action": "would_create_pr",
+          "repo": "example-org/example-app",
+          "tier": "tier-2"
+        },
+        {
+          "action": "would_escalate",
+          "message": "Picket: review needed (tier-3) in example-org/example-app \u2014 Potential unsafe code pattern introduced in diff"
+        }
+      ],
+      "allowlisted": false,
+      "dry_run": true,
+      "live": false,
+      "repo": "example-org/example-app"
+    }
+  ]
+}

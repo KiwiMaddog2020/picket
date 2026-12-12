@@ -1,0 +1,69 @@
+[
+  {
+    "base_sha": "0000000000000000000000000000000000000001",
+    "dry_run": true,
+    "findings": [
+      {
+        "auto_merge_candidate": true,
+        "evidence": "django==4.2.2",
+        "file": "requirements.txt",
+        "from_version": "4.2.1",
+        "kind": "dependency",
+        "package": "django",
+        "repo": "example-org/example-app",
+        "repo_write_allowed": true,
+        "source": "sec-scan",
+        "tier": "tier-1",
+        "tier_reason": "patch/minor dependency update",
+        "title": "django dependency bump",
+        "to_version": "4.2.2",
+        "update_type": "patch"
+      },
+      {
+        "auto_merge_candidate": false,
+        "evidence": "\"react\": \"^18.2.0\"",
+        "file": "package.json",
+        "from_version": "17.0.2",
+        "kind": "dependency",
+        "package": "react",
+        "repo": "example-org/example-app",
+        "repo_write_allowed": true,
+        "source": "sec-scan",
+        "tier": "tier-2",
+        "tier_reason": "dependency update is major or unknown",
+        "title": "react dependency bump",
+        "to_version": "18.2.0",
+        "update_type": "major"
+      },
+      {
+        "auto_merge_candidate": false,
+        "evidence": "result = eval(expression)",
+        "file": "app/views.py",
+        "kind": "code_scanning",
+        "line": 11,
+        "repo": "example-org/example-app",
+        "repo_write_allowed": true,
+        "source": "sec-scan",
+        "tier": "tier-2",
+        "tier_reason": "code-scanning finding needs review",
+        "title": "Potential unsafe code pattern introduced in diff"
+      },
+      {
+        "auto_merge_candidate": false,
+        "evidence": "state = pickle.loads(data)",
+        "file": "app/auth/session.py",
+        "kind": "code_scanning",
+        "line": 21,
+        "repo": "example-org/example-app",
+        "repo_write_allowed": false,
+        "source": "sec-scan",
+        "tier": "tier-3",
+        "tier_reason": "auth-touching change; escalation only",
+        "title": "Potential unsafe code pattern introduced in diff"
+      }
+    ],
+    "head_sha": "0000000000000000000000000000000000000002",
+    "proposal": "Escalate tier-3 findings; do not write to the repo.",
+    "repo": "example-org/example-app"
+  }
+]
