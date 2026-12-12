@@ -1,0 +1,121 @@
+{
+  "snap": "review-3",
+  "area": "safety",
+  "judge": "Polish rater, round 2",
+  "model": "Claude",
+  "src": ".github/polish/POLISH_2026-12-12_picket_round2.md",
+  "rows": [
+    {
+      "id": "safety.tiering",
+      "quality": 85,
+      "vision": 0,
+      "why": "Polish craft 8.5, fit 8.5, weight 5. classify_finding now carries the six rules and their order in its docstring (picket/tiers.py:124-140), and each helper says what it matches and why (picket/tiers.py:71, :90, :109). Its feeder changed this round: picket/delta.py diffed base..HEAD of a clone that was fetched but never advanced, so new commits never reached the tiering at all; it now diffs against the fetched remote head (picket/delta.py:93-97, tests/test_delta.py). Substring path markers still over-escalate (picket/tiers.py:102). Implements the three-tier promise, and now on the commits that actually landed.",
+      "next": "Hold; word-boundary path markers would cut over-escalation but are a policy choice.",
+      "confidence": "high",
+      "evidence": [
+        "picket/tiers.py:124",
+        "picket/delta.py:93",
+        "tests/test_delta.py",
+        "tests/test_tiers.py"
+      ],
+      "v1": {
+        "order": true,
+        "default-review": true,
+        "rules-documented": true
+      }
+    },
+    {
+      "id": "safety.dry-run",
+      "quality": 93,
+      "vision": 0,
+      "why": "Polish craft 9.5, fit 9.0, weight 5. A write still needs --live, --execute and an allowlisted repo (picket/apply.py:159-160); the allowlist ships empty. New: tests/test_run_once_dry_run.py runs bin/run-once.sh end to end with real git and Python against a stand-in gh, with no flags and with --live --execute --write-checkpoint, and asserts no PR, merge, label or clone call in either case. The 'dry-run safe' promise in README.md:27-28 is now pinned at the shell level, where users run it.",
+      "next": "Hold.",
+      "confidence": "high",
+      "evidence": [
+        "picket/apply.py:159",
+        "tests/test_run_once_dry_run.py",
+        "config/live_allowlist.txt"
+      ],
+      "v1": {
+        "default-dry": true,
+        "allowlist-empty": true,
+        "pipeline-dry-test": true
+      },
+      "checks": {
+        "three-gates": "pass"
+      }
+    },
+    {
+      "id": "safety.redaction",
+      "quality": 88,
+      "vision": 0,
+      "why": "Polish craft 8.5, fit 9.0, weight 5. Values are masked at the source (picket/redact.py:29, picket/sec_scan.py:156). New: tests/test_redaction_exits.py sends one raw value through the diff and checks four exits for it: review JSON, audit ledger, audit digest and notification text. See private notes. Each place Picket writes or sends now has a test that fails if a raw value reaches it.",
+      "next": "Hold.",
+      "confidence": "high",
+      "evidence": [
+        "tests/test_redaction_exits.py",
+        "picket/redact.py:29",
+        "picket/sec_scan.py:156",
+        "picket/delta.py:150"
+      ],
+      "v1": {
+        "mask-at-source": true,
+        "no-artifact": true,
+        "per-exit-tests": true
+      }
+    },
+    {
+      "id": "safety.automerge",
+      "quality": 85,
+      "vision": 0,
+      "why": "Polish craft 8.5, fit 8.5, weight 4. evaluate_pr is a pure function that lists every reason to skip (picket/automerge.py:97-126), and the merge call sits at picket/automerge.py:233-241; 22 tests (tests/test_automerge.py). See private notes. Matches the 'only when green, not a fork, no sensitive path' rule; see private notes.",
+      "next": "Hold; re-check if GitHub's PR file-list limits change.",
+      "confidence": "medium",
+      "evidence": [
+        "picket/automerge.py:97",
+        "picket/automerge.py:233",
+        "tests/test_automerge.py"
+      ],
+      "v1": {
+        "pure-decision": true,
+        "owner-item": true
+      }
+    },
+    {
+      "id": "safety.drafting",
+      "quality": 68,
+      "vision": 0,
+      "why": "Polish craft 6.5, fit 7.0, weight 4. picket/fix_proposer.py is unchanged (held for open PR #6, which adds an apply check, a file-scope check and stricter verdict parsing before the model review). The executor every drafted fix goes through gained deterministic gates this round (picket/apply.py:209-224, :273-276), pinned in tests/test_apply_and_escalate.py. See private notes. The write path now has deterministic gates; the pre-review gates still wait on PR #6.",
+      "next": "Land PR #6 (hard-gates); then re-rate and resolve the remaining held item.",
+      "confidence": "medium",
+      "evidence": [
+        "picket/apply.py:209",
+        "picket/apply.py:273",
+        "tests/test_apply_and_escalate.py",
+        "picket/fix_proposer.py:230"
+      ],
+      "v1": {
+        "shadow-default": true,
+        "fallback": true,
+        "hard-gates": false
+      }
+    },
+    {
+      "id": "safety.ci-hardening",
+      "quality": 73,
+      "vision": 0,
+      "why": "Polish craft 7.0, fit 7.5, weight 3. Unchanged; all three workflow files are held by dependabot PRs #3-#5. test.yml and picket.yml are read-only (.github/workflows/test.yml:8-9, .github/workflows/picket.yml:16-17); actions are pinned by tag. See private notes. Mostly least-privilege, which matches the project's own advice.",
+      "next": "After dependabot PRs #3-#5: sha-pin and owner-item.",
+      "confidence": "medium",
+      "evidence": [
+        ".github/workflows/test.yml:8",
+        ".github/workflows/auto-merge.yml:16"
+      ],
+      "v1": {
+        "least-perm": true,
+        "sha-pin": false,
+        "owner-item": false
+      }
+    }
+  ]
+}

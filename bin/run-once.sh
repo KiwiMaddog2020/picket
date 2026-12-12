@@ -25,7 +25,12 @@ if [ -s "$CHANGED" ]; then
   while read -r repo; do
     [ -z "$repo" ] && continue
     echo "Picket: checking $repo"
-    bin/fetch_delta.sh --repo "$repo" --output-dir "$DELTA_DIR" || echo "  (skipped $repo)"
+    # Keep going past a repo that cannot be diffed, but say why (the last
+    # line of the step's error, e.g. a repo that still needs seeding).
+    if ! err="$(bin/fetch_delta.sh --repo "$repo" --output-dir "$DELTA_DIR" 2>&1 >/dev/null)"; then
+      reason="$(printf '%s\n' "$err" | tail -n 1)"
+      echo "  (skipped $repo: ${reason:-no reason given})"
+    fi
   done < "$CHANGED"
 
   deltas="$(find "$DELTA_DIR" -name '*.json' -type f)"

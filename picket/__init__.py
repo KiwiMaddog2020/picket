@@ -1,2 +1,1 @@
 """picket core package."""
-

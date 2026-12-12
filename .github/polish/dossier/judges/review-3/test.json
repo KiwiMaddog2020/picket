@@ -1,0 +1,60 @@
+{
+  "snap": "review-3",
+  "area": "test",
+  "judge": "Polish rater, round 2",
+  "model": "Claude",
+  "src": ".github/polish/POLISH_2026-12-12_picket_round2.md",
+  "rows": [
+    {
+      "id": "test.unit",
+      "quality": 88,
+      "vision": 0,
+      "why": "Polish craft 9.0, fit 8.5, weight 5. 155 tests pass offline in under 10 s (python3 -m pytest -q at 7484bb2), up from 111. New: tests/test_gh_app_token.py (15 tests, openssl and curl stubbed), tests/test_seed.py, clone and remote-head cases in tests/test_delta.py, tests/test_redaction_exits.py, tests/test_architecture_doc.py, and an end-to-end shell test. The plumbing that feeds the decision logic (token, clone, seed, wrapper script) is now covered too.",
+      "next": "Hold.",
+      "confidence": "high",
+      "evidence": [
+        "tests/test_gh_app_token.py",
+        "tests/test_seed.py",
+        "tests/test_run_once_dry_run.py"
+      ],
+      "v1": {
+        "suite-green": true,
+        "delta-tested": true,
+        "token-tested": true
+      }
+    },
+    {
+      "id": "test.safety-tests",
+      "quality": 90,
+      "vision": 0,
+      "why": "Polish craft 9.0, fit 9.0, weight 4. Each gate pinned (tests/test_tiers.py, tests/test_apply_and_escalate.py, tests/test_automerge.py), and this round adds pins for the patch-scope, tier-1-only merge and merge-pinning gates, plus a shell-level no-write test (tests/test_run_once_dry_run.py). The drafting gates of PR #6 bring their own tests. Pins the tiered-autonomy promise gate by gate, now including the wrapper users run.",
+      "next": "After PR #6, re-check that its drafting gates are pinned the same way.",
+      "confidence": "high",
+      "evidence": [
+        "tests/test_apply_and_escalate.py",
+        "tests/test_automerge.py",
+        "tests/test_run_once_dry_run.py"
+      ],
+      "v1": {
+        "each-gate": true,
+        "pipeline-test": true
+      }
+    },
+    {
+      "id": "test.ci-tests",
+      "quality": 73,
+      "vision": 0,
+      "why": "Polish craft 7.5, fit 7.0, weight 3. Unchanged workflow (held by dependabot PRs): test.yml runs ruff on picket and tests and pytest on 3.12 (.github/workflows/test.yml:19-24); the new tests run there automatically, bin/ is not linted in CI. Guards the code; not the scripts, and not the README's 3.11 floor.",
+      "next": "After the dependabot workflow PRs: lint-bin and matrix.",
+      "confidence": "high",
+      "evidence": [
+        ".github/workflows/test.yml:22"
+      ],
+      "v1": {
+        "runs-on-pr": true,
+        "lint-bin": false,
+        "matrix": false
+      }
+    }
+  ]
+}

@@ -1,0 +1,229 @@
+{
+  "game": "picket",
+  "title": "Picket",
+  "eyebrow": "Polish dossier",
+  "areas": [
+    {
+      "id": "docs",
+      "name": "Documentation",
+      "weight": 21,
+      "why": "A cold reviewer must learn what Picket does, and trust what it says, in two minutes.",
+      "rows": [
+        {
+          "id": "readme",
+          "name": "README first screen",
+          "weight": 5,
+          "planned": "What, why, all three passes, how to run, one real example, status and known gaps, all on the first screen."
+        },
+        {
+          "id": "claims",
+          "name": "Claims match the code",
+          "weight": 5,
+          "planned": "Every claim in README and the overview site is true of the code at HEAD, or worded to match it."
+        },
+        {
+          "id": "setup",
+          "name": "SETUP guide",
+          "weight": 3,
+          "planned": "App setup plus every other prerequisite, and a pointer to the architecture doc."
+        },
+        {
+          "id": "architecture",
+          "name": "Architecture doc",
+          "weight": 4,
+          "planned": "One page: the passes, the data flow, every safety gate with its file, the state files, and known gaps."
+        },
+        {
+          "id": "site",
+          "name": "Overview site",
+          "weight": 3,
+          "planned": "Same story as the README, all passes named, checked in a browser on phone and desktop."
+        },
+        {
+          "id": "repo-meta",
+          "name": "Repo metadata",
+          "weight": 1,
+          "planned": "Homepage set to the overview site; a few topics."
+        }
+      ]
+    },
+    {
+      "id": "safety",
+      "name": "Safety model and tiered autonomy",
+      "weight": 26,
+      "why": "The project's whole claim is that it only acts alone where that is safe.",
+      "rows": [
+        {
+          "id": "tiering",
+          "name": "Tier classification",
+          "weight": 5,
+          "planned": "Same rules, each documented beside the code, with a table test over edge paths."
+        },
+        {
+          "id": "dry-run",
+          "name": "Dry-run default and live gates",
+          "weight": 5,
+          "planned": "Every pass gated the same way, with one test that runs the scan pipeline in dry-run and sees zero write commands."
+        },
+        {
+          "id": "redaction",
+          "name": "Secret redaction",
+          "weight": 5,
+          "planned": "Masking at every exit (ledger, digest, logs) with a test per exit."
+        },
+        {
+          "id": "automerge",
+          "name": "Trusted-author auto-merge",
+          "weight": 4,
+          "planned": "Fail-closed on every unknown input, each case pinned by a test."
+        },
+        {
+          "id": "drafting",
+          "name": "Model-drafted fix safety",
+          "weight": 4,
+          "planned": "Deterministic gates before any model review; repo text treated as data; every gate tested."
+        },
+        {
+          "id": "ci-hardening",
+          "name": "Workflow permissions",
+          "weight": 3,
+          "planned": "Least privilege everywhere, actions pinned by commit, held item resolved."
+        }
+      ]
+    },
+    {
+      "id": "eng",
+      "name": "Engineering craft",
+      "weight": 14,
+      "why": "A reviewer reads the code to judge how Kevin builds.",
+      "rows": [
+        {
+          "id": "structure",
+          "name": "Module structure",
+          "weight": 4,
+          "planned": "Same structure, every module opens with a docstring saying its job."
+        },
+        {
+          "id": "resilience",
+          "name": "Error handling",
+          "weight": 3,
+          "planned": "Isolated failures, each skip with its reason, summarised at the end."
+        },
+        {
+          "id": "lint",
+          "name": "Lint, format and versions",
+          "weight": 3,
+          "planned": "One Python floor everywhere, format-clean, lint-clean."
+        },
+        {
+          "id": "cli",
+          "name": "CLI ergonomics",
+          "weight": 2,
+          "planned": "Every flag does something and has help text."
+        },
+        {
+          "id": "shell",
+          "name": "Shell scripts",
+          "weight": 2,
+          "planned": "Same, with shellcheck clean in CI."
+        }
+      ]
+    },
+    {
+      "id": "test",
+      "name": "Testing and verification",
+      "weight": 12,
+      "why": "Safety claims are only as good as the tests that pin them.",
+      "rows": [
+        {
+          "id": "unit",
+          "name": "Unit test suite",
+          "weight": 5,
+          "planned": "Every module tested, plumbing included, still offline and fast."
+        },
+        {
+          "id": "safety-tests",
+          "name": "Safety invariants pinned by tests",
+          "weight": 4,
+          "planned": "Each gate pinned, plus one pipeline test from diff to action."
+        },
+        {
+          "id": "ci-tests",
+          "name": "CI runs the checks",
+          "weight": 3,
+          "planned": "Lint all Python, test on the floor version and the newest."
+        }
+      ]
+    },
+    {
+      "id": "ops",
+      "name": "Operations",
+      "weight": 16,
+      "why": "Picket is a bot; it has to run unattended and recover.",
+      "rows": [
+        {
+          "id": "first-run",
+          "name": "First run end to end",
+          "weight": 5,
+          "planned": "A fresh install seeds a baseline, clones what it needs, and the next run scans real diffs."
+        },
+        {
+          "id": "schedule",
+          "name": "Scheduled operation",
+          "weight": 3,
+          "planned": "A scheduled run keeps its checkpoints somewhere private and scans only what changed."
+        },
+        {
+          "id": "config",
+          "name": "Configuration",
+          "weight": 3,
+          "planned": "Every pass reads the same env keys; the example lists all of them."
+        },
+        {
+          "id": "notify",
+          "name": "Notifications",
+          "weight": 2,
+          "planned": "Same behaviour, held item resolved."
+        },
+        {
+          "id": "cost",
+          "name": "Cost at rest",
+          "weight": 3,
+          "planned": "Same design, plus a measured calls-per-run figure."
+        }
+      ]
+    },
+    {
+      "id": "showcase",
+      "name": "Showcase readiness",
+      "weight": 14,
+      "why": "The bar: a hiring reviewer at an AI lab opens this cold from the portfolio.",
+      "rows": [
+        {
+          "id": "story",
+          "name": "Story for a cold reviewer",
+          "weight": 5,
+          "planned": "README to architecture to worked example in three clicks, each true at HEAD."
+        },
+        {
+          "id": "evidence",
+          "name": "Evidence it works",
+          "weight": 4,
+          "planned": "A checked-in example run from diff to action, regenerated and verified by a test."
+        },
+        {
+          "id": "license",
+          "name": "License and attribution",
+          "weight": 2,
+          "planned": "As is."
+        },
+        {
+          "id": "hygiene",
+          "name": "Repo hygiene",
+          "weight": 3,
+          "planned": "No stray files; every comment stands on its own."
+        }
+      ]
+    }
+  ]
+}

@@ -7,13 +7,15 @@ GitHub auto-merge only when every safety condition holds:
   ``dependabot[bot]`` only -- add your own GitHub login to trust your own PRs),
 * it is not a draft,
 * it is a same-repo branch, not a fork (a fork can't be trusted by author),
-* the diff touches no tier-3 (secret / auth / payment) path,
+* the diff touches no tier-3 (secret / auth / payment) path, judged on the
+  complete list of changed files,
 * no required check is failing,
 * there is no merge conflict.
 
 A PR is squash-merged directly once it is CLEAN (green, mergeable, required
 reviews satisfied); GitHub still enforces branch protection, and no per-repo
-"Allow auto-merge" setting is needed. Dry-run by default, and it
+"Allow auto-merge" setting is needed. The merge names the head commit that was
+evaluated, so GitHub refuses it if the branch moved since. Dry-run by default, and it
 honours the same live allowlist as the rest of Picket, so nothing merges until
 a repo is explicitly opted in.
 """
@@ -74,7 +76,7 @@ def normalize_author(login: str) -> str:
     entry matches regardless of which API surfaced the PR.
     """
     if login.startswith("app/"):
-        return f"{login[len('app/'):]}[bot]"
+        return f"{login[len('app/') :]}[bot]"
     return login
 
 
@@ -88,6 +90,8 @@ class PullRequest:
     merge_state: str
     title: str = ""
     files: tuple[str, ...] = ()
+    head_sha: str = ""
+    changed_files: int | None = None
 
 
 def evaluate_pr(pr: PullRequest, *, trusted: set[str]) -> dict[str, Any]:
@@ -103,6 +107,11 @@ def evaluate_pr(pr: PullRequest, *, trusted: set[str]) -> dict[str, Any]:
         reasons.append(
             MERGE_STATE_REASON.get(pr.merge_state, f"merge_state_{pr.merge_state.lower()}")
         )
+    if not pr.head_sha:
+        reasons.append("head_commit_unknown")
+    if pr.changed_files is None or pr.changed_files != len(pr.files):
+        # The path check below is only as good as the file list it reads.
+        reasons.append("file_list_incomplete")
     sensitive = sorted(path for path in pr.files if file_is_sensitive(path))
     if sensitive:
         reasons.append("tier3_paths")
@@ -122,18 +131,26 @@ def parse_pull_requests(repo: str, payload: list[dict[str, Any]]) -> list[PullRe
     pulls: list[PullRequest] = []
     for item in payload:
         author = normalize_author(str((item.get("author") or {}).get("login", "")))
-        head_owner = str((item.get("headRepositoryOwner") or {}).get("login", owner))
+        head_owner = (item.get("headRepositoryOwner") or {}).get("login")
+        if isinstance(item.get("isCrossRepository"), bool):
+            is_fork = item["isCrossRepository"] or head_owner != owner
+        else:
+            # Without either field there is no proof the branch is local: treat it as a fork.
+            is_fork = head_owner != owner
         files = tuple(str(entry.get("path", "")) for entry in (item.get("files") or []))
+        changed = item.get("changedFiles")
         pulls.append(
             PullRequest(
                 repo=repo,
                 number=int(item["number"]),
                 author=author,
                 is_draft=bool(item.get("isDraft")),
-                is_fork=head_owner != owner,
+                is_fork=bool(is_fork),
                 merge_state=str(item.get("mergeStateStatus", "UNKNOWN")).upper(),
                 title=str(item.get("title", "")),
                 files=files,
+                head_sha=str(item.get("headRefOid") or ""),
+                changed_files=changed if isinstance(changed, int) else None,
             )
         )
     return pulls
@@ -152,7 +169,8 @@ def fetch_pull_requests(repo: str, *, runner: Runner) -> list[PullRequest]:
             "--limit",
             "50",
             "--json",
-            "number,title,author,isDraft,headRepositoryOwner,mergeStateStatus,files",
+            "number,title,author,isDraft,headRepositoryOwner,isCrossRepository,"
+            "mergeStateStatus,headRefOid,changedFiles,files",
         ]
     )
     if not raw.strip():
@@ -212,8 +230,11 @@ def automerge_repo(
             # auto-merge" setting. GitHub still enforces branch protection here.
             # One PR that won't merge (e.g. it went BEHIND after a sibling landed)
             # must not abort the rest of the repo's PRs or vanish from the digest.
+            # --match-head-commit merges exactly the commit evaluated above.
+            command = ["gh", "pr", "merge", str(pr.number), "--repo", repo, "--squash"]
+            command += ["--match-head-commit", pr.head_sha]
             try:
-                runner.run(["gh", "pr", "merge", str(pr.number), "--repo", repo, "--squash"])
+                runner.run(command)
                 verdict["action"] = "merged"
             except subprocess.CalledProcessError as exc:
                 verdict["action"] = "merge_failed"
@@ -225,11 +246,30 @@ def automerge_repo(
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="Auto-merge trusted-author PRs that are safe.")
     parser.add_argument("repos", nargs="*", help="owner/repo targets (default: discover open PRs)")
-    parser.add_argument("--owner", default=os.environ.get("PICKET_OWNER", ""))
-    parser.add_argument("--live-allowlist", default="config/live_allowlist.txt")
+    parser.add_argument(
+        "--owner",
+        default=os.environ.get("PICKET_OWNER", ""),
+        help="account to search for open PRs (default: $PICKET_OWNER)",
+    )
+    parser.add_argument(
+        "--live-allowlist",
+        default="config/live_allowlist.txt",
+        help="repos a live run may merge in, one per line",
+    )
     parser.add_argument("--live", action="store_true", help="merge only for allowlisted repos")
-    parser.add_argument("--execute", dest="dry_run", action="store_false")
-    parser.add_argument("--dry-run", dest="dry_run", action="store_true", default=True)
+    parser.add_argument(
+        "--execute",
+        dest="dry_run",
+        action="store_false",
+        help="leave dry-run mode (merges still need --live and the allowlist)",
+    )
+    parser.add_argument(
+        "--dry-run",
+        dest="dry_run",
+        action="store_true",
+        default=True,
+        help="report what would merge and merge nothing (the default)",
+    )
     parser.add_argument(
         "--trusted-authors", help="comma-separated; overrides PICKET_TRUSTED_PR_AUTHORS"
     )

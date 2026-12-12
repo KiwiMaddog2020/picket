@@ -20,10 +20,7 @@ _PATCH_WITH_SECRET = (
 )
 
 _PATCH_WITH_BARE_SECRET = (
-    "--- a/.env\n"
-    "+++ b/.env\n"
-    "@@ -1,0 +1,1 @@\n"
-    "+api_key=AKIA1REALLYLONGSECRET2VALUE\n"
+    "--- a/.env\n+++ b/.env\n@@ -1,0 +1,1 @@\n+api_key=AKIA1REALLYLONGSECRET2VALUE\n"
 )
 
 _PATCH_WITH_CODE_REFS = (
@@ -64,7 +61,7 @@ def test_bare_unquoted_secret_is_detected_and_masked() -> None:
 def test_ordinary_code_references_are_not_flagged_as_secrets() -> None:
     # The bare-secret arm must not flag dotted attribute access or function calls
     # (request.POST, settings.API_KEY, get_secret_value()) as leaked credentials;
-    # that would flood CI escalation with false positives (Codex FP finding).
+    # that would flood CI escalation with false positives and train people to ignore it.
     findings = code_findings_from_patch(REPO, _PATCH_WITH_CODE_REFS)
     secret_findings = [f for f in findings if f.get("kind") == "secret"]
     assert not secret_findings, f"ordinary code must not be flagged as secret: {secret_findings}"

@@ -1,0 +1,60 @@
+{
+  "snap": "review-2",
+  "area": "test",
+  "judge": "Polish rater, round 1",
+  "model": "Claude",
+  "src": ".github/polish/POLISH_2026-12-12_picket_postround.md",
+  "rows": [
+    {
+      "id": "test.unit",
+      "quality": 80,
+      "vision": 0,
+      "why": "Polish craft 8.0, fit 8.0, weight 5. 111 tests pass in about 0.5 s offline (python3 -m pytest -q at HEAD), up from 96. New: tests/test_delta.py runs fetch_delta against a throwaway local git repo; tests/test_sec_scan_versions.py pins version parsing. bin/gh_app_token.py still has no tests. Covers the decision logic well; the plumbing that feeds it is untested.",
+      "next": "Add token-tested (stub the openssl signer).",
+      "confidence": "high",
+      "evidence": [
+        "tests/test_delta.py",
+        "tests/test_sec_scan_versions.py",
+        "bin/gh_app_token.py"
+      ],
+      "v1": {
+        "suite-green": true,
+        "delta-tested": true,
+        "token-tested": false
+      }
+    },
+    {
+      "id": "test.safety-tests",
+      "quality": 88,
+      "vision": 0,
+      "why": "Polish craft 8.5, fit 9.0, weight 4. Each gate pinned (tests/test_tiers.py:30, tests/test_apply_and_escalate.py:46, tests/test_automerge.py:65), and now a diff-to-action test (tests/test_example_walkthrough.py) and a test that a multi-digit major bump stays tier 2 (tests/test_sec_scan_versions.py). The drafting gates wait on PR #6. Pins the tiered-autonomy promise gate by gate.",
+      "next": "After PR #6, re-check that its drafting gates are pinned the same way.",
+      "confidence": "high",
+      "evidence": [
+        "tests/test_example_walkthrough.py",
+        "tests/test_sec_scan_versions.py",
+        "tests/test_automerge.py:65"
+      ],
+      "v1": {
+        "each-gate": true,
+        "pipeline-test": true
+      }
+    },
+    {
+      "id": "test.ci-tests",
+      "quality": 73,
+      "vision": 0,
+      "why": "Polish craft 7.5, fit 7.0, weight 3. test.yml runs ruff and pytest on every PR (.github/workflows/test.yml:19-24), but lints only picket and tests, not bin (.github/workflows/test.yml:22), on one Python (3.12). Guards the code; not the scripts, and not the README's 3.11 floor.",
+      "next": "After the dependabot workflow PRs: lint-bin and matrix.",
+      "confidence": "high",
+      "evidence": [
+        ".github/workflows/test.yml:22"
+      ],
+      "v1": {
+        "runs-on-pr": true,
+        "lint-bin": false,
+        "matrix": false
+      }
+    }
+  ]
+}

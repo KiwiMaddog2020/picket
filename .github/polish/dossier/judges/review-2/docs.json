@@ -1,0 +1,120 @@
+{
+  "snap": "review-2",
+  "area": "docs",
+  "judge": "Polish rater, round 1",
+  "model": "Claude",
+  "src": ".github/polish/POLISH_2026-12-12_picket_postround.md",
+  "rows": [
+    {
+      "id": "docs.readme",
+      "quality": 65,
+      "vision": 0,
+      "why": "Polish craft 7.0, fit 6.0, weight 5. One-line pitch (README.md:3-5), a tier table (README.md:21-25), a quickstart (README.md:30-58) and test commands (README.md:88-93). It does not mention the deep-audit sprint (bin/audit-sprint.sh), model-drafted fixes (picket/fix_proposer.py) or the orphan-alert pass (bin/run-once.sh:57-62), and has no status line. It says Python 3.11+ (README.md:86) while ruff targets py39 (pyproject.toml:7). Unchanged this round: README.md is held for open PR #6. ARCHITECTURE.md and examples/ now exist for it to link. Serves the tiered-autonomy pitch, but hides the most AI-relevant layer from the reviewer the portfolio is aimed at.",
+      "next": "After PR #6 lands: add all-passes, status and arch-link to README.md.",
+      "confidence": "high",
+      "evidence": [
+        "README.md:21",
+        "README.md:86",
+        "bin/audit-sprint.sh",
+        "ARCHITECTURE.md",
+        "pyproject.toml:7"
+      ],
+      "v1": {
+        "what-why": true,
+        "all-passes": false,
+        "status": false,
+        "arch-link": false
+      }
+    },
+    {
+      "id": "docs.claims",
+      "quality": 55,
+      "vision": 0,
+      "why": "Polish craft 5.5, fit 5.5, weight 5. README.md is unchanged (held for PR #6), so its three mismatches stand: 'enables auto-merge' (README.md:77-80) against a direct squash-merge (picket/automerge.py:209-216); 'nothing leaves your GitHub' (README.md:67-68) against the drafting call (picket/fix_proposer.py:130) and Telegram/ntfy; a quickstart dry run that scans no diffs on a fresh install (picket/delta.py:45-47). ARCHITECTURE.md now states the true data flow and the first-run gap, so an honest account exists in the repo; the front page still overstates.",
+      "next": "After PR #6: fix merge-wording and data-flow in README.md; quickstart-true needs the first-run fix.",
+      "confidence": "high",
+      "evidence": [
+        "README.md:67",
+        "README.md:77",
+        "picket/automerge.py:209",
+        "ARCHITECTURE.md",
+        "picket/delta.py:45"
+      ],
+      "v1": {
+        "merge-wording": false,
+        "data-flow": false,
+        "quickstart-true": false
+      }
+    },
+    {
+      "id": "docs.setup",
+      "quality": 85,
+      "vision": 0,
+      "why": "Polish craft 8.5, fit 8.5, weight 3. Least-privilege table (SETUP.md:16-24), key storage (SETUP.md:42-47), and now a section naming the claude CLI as a prerequisite of the audit sprint only, plus a link to ARCHITECTURE.md (SETUP.md:59-70). Covers every prerequisite a user meets; it still does not mention the first-run gap, which ARCHITECTURE.md carries.",
+      "next": "Hold; mention the first-run step here once it exists.",
+      "confidence": "high",
+      "evidence": [
+        "SETUP.md:16",
+        "SETUP.md:59",
+        "ARCHITECTURE.md"
+      ],
+      "v1": {
+        "perms": true,
+        "model-cli": true,
+        "arch-link": true
+      }
+    },
+    {
+      "id": "docs.architecture",
+      "quality": 83,
+      "vision": 0,
+      "why": "Polish craft 8.0, fit 8.5, weight 4. ARCHITECTURE.md maps the five passes (ARCHITECTURE.md:11-19), the diff-scan data flow and tier order (ARCHITECTURE.md:24-56), a ten-row gate table with file:line (ARCHITECTURE.md:77-90), what leaves the machine, state files and three known gaps (ARCHITECTURE.md:115-128). Line references will drift as code moves; picket/checkpoints.py is described but not named. Puts the tiered-autonomy design in one place a reviewer can read in five minutes; not yet linked from the README.",
+      "next": "Link it from README.md after PR #6; add a check that its file:line references still point at the right code.",
+      "confidence": "high",
+      "evidence": [
+        "ARCHITECTURE.md:77",
+        "ARCHITECTURE.md:115",
+        "picket/apply.py:142"
+      ],
+      "v1": {
+        "arch-doc": true,
+        "gates": true,
+        "known-gaps": true
+      }
+    },
+    {
+      "id": "docs.site",
+      "quality": 70,
+      "vision": 0,
+      "why": "Polish craft 7.5, fit 6.5, weight 3. Single static page with reduced-motion support (docs/index.html:153) and mobile breakpoints (docs/index.html:50, docs/index.html:110); local assets resolve (docs/favicon.svg). Read as code only; not rendered in a browser in this pass. Matches the README, so it carries the same gaps: no audit sprint, no model drafting.",
+      "next": "Add all-passes to docs/index.html after the README settles; render-check it.",
+      "confidence": "medium",
+      "evidence": [
+        "docs/index.html:153",
+        "docs/index.html:50",
+        "docs/favicon.svg"
+      ],
+      "v1": {
+        "matches-readme": true,
+        "all-passes": false
+      },
+      "checks": {
+        "local-links": "pass"
+      }
+    },
+    {
+      "id": "docs.repo-meta",
+      "quality": 50,
+      "vision": 0,
+      "why": "Polish craft 5.0, fit 5.0, weight 1. Description is set, but the repo has no homepage field and no topics (GitHub API, read 2026-12-12), while the README links the site (README.md:7). A reviewer on the GitHub page does not see the site link in the sidebar.",
+      "next": "Owner setting: set homepage and topics.",
+      "confidence": "high",
+      "evidence": [
+        "README.md:7"
+      ],
+      "v1": {
+        "homepage": false
+      }
+    }
+  ]
+}

@@ -1,0 +1,77 @@
+{
+  "snap": "review-1",
+  "area": "showcase",
+  "judge": "Polish rater, round 0",
+  "model": "Claude",
+  "src": ".github/polish/POLISH_2026-12-12_picket.md",
+  "rows": [
+    {
+      "id": "showcase.story",
+      "quality": 55,
+      "vision": 0,
+      "why": "Polish craft 6.0, fit 5.0, weight 5. The README sells the product (README.md:1-28) but the design choices a lab reviewer cares about (per-dimension ledger, tier policy, model self-check, shadow mode) are only in docstrings (picket/audit_ledger.py:1-11, picket/fix_proposer.py:1-19). The strongest AI-engineering material is invisible from the front page.",
+      "next": "design-doc and example now; readme-links after PR #6.",
+      "confidence": "medium",
+      "evidence": [
+        "README.md:1",
+        "picket/fix_proposer.py:1",
+        "picket/audit_ledger.py:1"
+      ],
+      "v1": {
+        "design-doc": false,
+        "example": false,
+        "readme-links": false
+      }
+    },
+    {
+      "id": "showcase.evidence",
+      "quality": 30,
+      "vision": 0,
+      "why": "Polish craft 3.0, fit 3.0, weight 4. No sample output, digest or run record anywhere in the tree (only code, tests, docs/index.html and config). The only proof is the test suite. Nothing shows a finding moving through the tiers.",
+      "next": "Add example-run, regenerable and tested.",
+      "confidence": "high",
+      "evidence": [
+        "README.md:88",
+        "tests/test_review_delta.py"
+      ],
+      "v1": {
+        "example-run": false,
+        "regenerable": false,
+        "tested": false
+      }
+    },
+    {
+      "id": "showcase.license",
+      "quality": 90,
+      "vision": 0,
+      "why": "Polish craft 9.0, fit 9.0, weight 2. MIT LICENSE with year and holder (LICENSE:1-3); README states it (README.md:95-97). A template people copy needs a clear license, and has one.",
+      "next": "Hold the row where it is.",
+      "confidence": "high",
+      "evidence": [
+        "LICENSE",
+        "README.md:95"
+      ],
+      "v1": {
+        "license-present": true
+      }
+    },
+    {
+      "id": "showcase.hygiene",
+      "quality": 68,
+      "vision": 0,
+      "why": "Polish craft 7.0, fit 6.5, weight 3. .gitignore covers state, secrets and caches (.gitignore:1-17); the launchd plist uses com.example. Comments carry a private instance's history: picket/sec_scan.py:17 and :20 name another project and a dated review, picket/prefilter.py:212 counts 'the other 44' repos, picket/fix_proposer.py:3, :15 and :232 do the same. A stranger meets references they cannot follow.",
+      "next": "Fix self-contained in sec_scan.py and prefilter.py now; fix_proposer.py after PR #6.",
+      "confidence": "high",
+      "evidence": [
+        "picket/sec_scan.py:17",
+        "picket/prefilter.py:212",
+        "picket/fix_proposer.py:15",
+        ".gitignore"
+      ],
+      "v1": {
+        "no-stray": true,
+        "self-contained": false
+      }
+    }
+  ]
+}

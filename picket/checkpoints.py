@@ -1,3 +1,12 @@
+"""Per-repo checkpoints: what Picket saw last time, in state/checkpoints.json.
+
+Each entry holds ``last_sha`` (default-branch head), ``last_pushed_at``,
+``last_alert_cursor`` (newest open alert per kind) and ``last_run``. The
+prefilter compares a repo against its entry to decide whether it changed; the
+delta step diffs from ``last_sha``. Writes go through a temp file and
+``os.replace`` so a crash never leaves a half-written file.
+"""
+
 from __future__ import annotations
 
 import copy

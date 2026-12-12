@@ -126,13 +126,41 @@ def build_parser() -> argparse.ArgumentParser:
         description="Escalate patchable Dependabot alerts with no clean PR."
     )
     parser.add_argument("repos", nargs="*", help="owner/repo targets (default: the live allowlist)")
-    parser.add_argument("--live-allowlist", default="config/live_allowlist.txt")
-    parser.add_argument("--min-age-hours", type=float, default=24.0)
-    parser.add_argument("--ntfy-topic", default=os.environ.get("PICKET_NTFY_TOPIC"))
-    parser.add_argument("--escalate-cmd", default=os.environ.get("PICKET_ESCALATE_CMD"))
+    parser.add_argument(
+        "--live-allowlist",
+        default="config/live_allowlist.txt",
+        help="default repo list when none are given, one per line",
+    )
+    parser.add_argument(
+        "--min-age-hours",
+        type=float,
+        default=24.0,
+        help="ignore alerts younger than this, so Dependabot can open its PR first",
+    )
+    parser.add_argument(
+        "--ntfy-topic",
+        default=os.environ.get("PICKET_NTFY_TOPIC"),
+        help="ntfy URL for the escalation ping (default: $PICKET_NTFY_TOPIC)",
+    )
+    parser.add_argument(
+        "--escalate-cmd",
+        default=os.environ.get("PICKET_ESCALATE_CMD"),
+        help="command run with the summary as its argument (default: $PICKET_ESCALATE_CMD)",
+    )
     parser.add_argument("--live", action="store_true", help="unused; accepted for run-once parity")
-    parser.add_argument("--execute", dest="dry_run", action="store_false")
-    parser.add_argument("--dry-run", dest="dry_run", action="store_true", default=True)
+    parser.add_argument(
+        "--execute",
+        dest="dry_run",
+        action="store_false",
+        help="send the escalation (this pass never writes to a repo)",
+    )
+    parser.add_argument(
+        "--dry-run",
+        dest="dry_run",
+        action="store_true",
+        default=True,
+        help="report orphaned alerts and send nothing (the default)",
+    )
     return parser
 
 

@@ -1,0 +1,78 @@
+{
+  "snap": "review-2",
+  "area": "showcase",
+  "judge": "Polish rater, round 1",
+  "model": "Claude",
+  "src": ".github/polish/POLISH_2026-12-12_picket_postround.md",
+  "rows": [
+    {
+      "id": "showcase.story",
+      "quality": 73,
+      "vision": 0,
+      "why": "Polish craft 7.5, fit 7.0, weight 5. ARCHITECTURE.md lays out the design (passes, tier order, gate table, data flow) and examples/scan-walkthrough/README.md walks one diff through all three tiers. The README (README.md:1-28) still pitches only Layers 1 and 2 and links neither. The material a lab reviewer wants now exists, one click deeper than it should be.",
+      "next": "After PR #6: readme-links.",
+      "confidence": "medium",
+      "evidence": [
+        "ARCHITECTURE.md",
+        "examples/scan-walkthrough/README.md",
+        "README.md:1"
+      ],
+      "v1": {
+        "design-doc": true,
+        "example": true,
+        "readme-links": false
+      }
+    },
+    {
+      "id": "showcase.evidence",
+      "quality": 73,
+      "vision": 0,
+      "why": "Polish craft 7.5, fit 7.0, weight 4. examples/scan-walkthrough/ holds a synthetic delta, the real picket.review output and the real dry-run picket.apply output, with regeneration commands; tests/test_example_walkthrough.py fails if they drift. Building it found and fixed a real tiering bug. Still synthetic: no measured run on real repos. Shows a finding moving through every tier; a real-world run with numbers would make it stronger.",
+      "next": "Add a redacted digest from a real dry run on the owner's own repos, if the owner approves.",
+      "confidence": "high",
+      "evidence": [
+        "examples/scan-walkthrough/review.json",
+        "examples/scan-walkthrough/apply-dry-run.json",
+        "tests/test_example_walkthrough.py"
+      ],
+      "v1": {
+        "example-run": true,
+        "regenerable": true,
+        "tested": true
+      }
+    },
+    {
+      "id": "showcase.license",
+      "quality": 90,
+      "vision": 0,
+      "why": "Polish craft 9.0, fit 9.0, weight 2. MIT LICENSE with year and holder (LICENSE:1-3); README states it (README.md:95-97). A template people copy needs a clear license, and has one.",
+      "next": "Hold the row where it is.",
+      "confidence": "high",
+      "evidence": [
+        "LICENSE",
+        "README.md:95"
+      ],
+      "v1": {
+        "license-present": true
+      }
+    },
+    {
+      "id": "showcase.hygiene",
+      "quality": 73,
+      "vision": 0,
+      "why": "Polish craft 7.5, fit 7.0, weight 3. Comments in picket/sec_scan.py, picket/prefilter.py and tests/test_sec_scan_redaction.py no longer lean on a private instance's history; .gitignore adds .venv/ and .DS_Store (.gitignore:19-21). picket/fix_proposer.py:3, :15 and :232 still do (held for PR #6). A stranger meets references they cannot follow.",
+      "next": "After PR #6: self-contained in picket/fix_proposer.py.",
+      "confidence": "high",
+      "evidence": [
+        "picket/sec_scan.py:14",
+        "picket/prefilter.py:212",
+        "picket/fix_proposer.py:15",
+        ".gitignore"
+      ],
+      "v1": {
+        "no-stray": true,
+        "self-contained": false
+      }
+    }
+  ]
+}

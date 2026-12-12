@@ -1,0 +1,92 @@
+{
+  "snap": "review-1",
+  "area": "eng",
+  "judge": "Polish rater, round 0",
+  "model": "Claude",
+  "src": ".github/polish/POLISH_2026-12-12_picket.md",
+  "rows": [
+    {
+      "id": "eng.structure",
+      "quality": 80,
+      "vision": 0,
+      "why": "Polish craft 8.0, fit 8.0, weight 4. Fifteen modules with one job each; a Runner protocol makes every shell-out injectable (picket/apply.py:22-49), which is why the tests need no network. tiers, review, delta, checkpoints and prefilter have no module docstring (picket/tiers.py:1). The seams follow the passes, so each tier rule can be read alone.",
+      "next": "Add module-docs.",
+      "confidence": "high",
+      "evidence": [
+        "picket/apply.py:22",
+        "picket/tiers.py:1"
+      ],
+      "v1": {
+        "injectable": true,
+        "module-docs": false
+      }
+    },
+    {
+      "id": "eng.resilience",
+      "quality": 78,
+      "vision": 0,
+      "why": "Polish craft 7.5, fit 8.0, weight 3. One bad repo is skipped with a warning (picket/prefilter.py:208-216); an unreadable alert endpoint counts as none, with a warning (picket/prefilter.py:157-166); one failed merge does not stop the rest (picket/automerge.py:215-220). But bin/run-once.sh:28 prints only '(skipped <repo>)' and hides the reason. Keeps the 'quiet helper' running across a whole account.",
+      "next": "Add skip-reason in bin/run-once.sh.",
+      "confidence": "high",
+      "evidence": [
+        "picket/prefilter.py:208",
+        "picket/automerge.py:215",
+        "bin/run-once.sh:28"
+      ],
+      "v1": {
+        "isolation": true,
+        "skip-reason": false
+      }
+    },
+    {
+      "id": "eng.lint",
+      "quality": 68,
+      "vision": 0,
+      "why": "Polish craft 7.0, fit 6.5, weight 3. ruff check passes with E, F, I, UP, B, SIM (pyproject.toml:10-11). ruff format would change 13 of 34 files. ruff targets py39 (pyproject.toml:7), CI runs 3.12, README says 3.11+. No type checker. Clean lint, but the version story is three different numbers.",
+      "next": "After PR #6 (it touches fix_proposer.py): format-clean and one-version.",
+      "confidence": "high",
+      "evidence": [
+        "pyproject.toml:7",
+        "pyproject.toml:11",
+        "README.md:86"
+      ],
+      "v1": {
+        "lint-clean": true,
+        "format-clean": false,
+        "one-version": false
+      }
+    },
+    {
+      "id": "eng.cli",
+      "quality": 68,
+      "vision": 0,
+      "why": "Polish craft 6.5, fit 7.0, weight 2. argparse throughout, but several flags do nothing: --json and --dry-run in picket/review.py:240-241, --dry-run in picket/delta.py:80 and picket/prefilter.py:229. Most flags have no help text (picket/apply.py:322-336). Works for the wrapper scripts; a user reading --help learns little.",
+      "next": "Add help-text; document or drop no-noop flags.",
+      "confidence": "high",
+      "evidence": [
+        "picket/review.py:240",
+        "picket/apply.py:322"
+      ],
+      "v1": {
+        "help-text": false,
+        "no-noop": false
+      }
+    },
+    {
+      "id": "eng.shell",
+      "quality": 80,
+      "vision": 0,
+      "why": "Polish craft 8.0, fit 8.0, weight 2. All five use set -euo pipefail; bash 3.2 empty-array guard (bin/changed_repos.sh:68-73); bash -n passes on all five. No shellcheck in CI. Portable to the macOS default bash the project targets.",
+      "next": "After the dependabot workflow PRs: shellcheck-ci.",
+      "confidence": "high",
+      "evidence": [
+        "bin/changed_repos.sh:68",
+        "bin/run-once.sh:10"
+      ],
+      "v1": {
+        "strict-mode": true,
+        "shellcheck-ci": false
+      }
+    }
+  ]
+}

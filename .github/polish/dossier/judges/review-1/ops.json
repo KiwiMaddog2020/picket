@@ -1,0 +1,96 @@
+{
+  "snap": "review-1",
+  "area": "ops",
+  "judge": "Polish rater, round 0",
+  "model": "Claude",
+  "src": ".github/polish/POLISH_2026-12-12_picket.md",
+  "rows": [
+    {
+      "id": "ops.first-run",
+      "quality": 38,
+      "vision": 0,
+      "why": "Polish craft 4.0, fit 3.5, weight 5. A repo with no checkpoint is listed as new (picket/prefilter.py:78-79), then the delta step refuses it for having no last_sha (picket/delta.py:45-47) and expects a local clone under state/repos that no script creates (picket/delta.py:28-29). run-once prints '(skipped)' (bin/run-once.sh:28). Dry runs never write a checkpoint (picket/apply.py:311), so a fresh install scans no diffs. The auto-merge and orphan passes still run. The quickstart's dry run cannot show the diff scan working.",
+      "next": "Document it now (documented); seed-path and clone-path need an owner design call.",
+      "confidence": "high",
+      "evidence": [
+        "picket/delta.py:45",
+        "picket/delta.py:28",
+        "picket/prefilter.py:78",
+        "bin/run-once.sh:28"
+      ],
+      "v1": {
+        "seed-path": false,
+        "clone-path": false,
+        "documented": false
+      }
+    },
+    {
+      "id": "ops.schedule",
+      "quality": 55,
+      "vision": 0,
+      "why": "Polish craft 6.0, fit 5.0, weight 3. The Action skips cleanly when no App is set (.github/workflows/picket.yml:39-43) and keeps state/ off the public runner (.github/workflows/picket.yml:49-53), so checkpoints never persist between scheduled runs and every run starts fresh (and meets the first-run gap). A launchd template is provided, shadow by default (infra/com.example.picket-audit.plist). The cloud schedule cannot do incremental scanning as built.",
+      "next": "Owner design call on state-persists (private cache or local schedule only).",
+      "confidence": "high",
+      "evidence": [
+        ".github/workflows/picket.yml:39",
+        ".github/workflows/picket.yml:49",
+        "infra/com.example.picket-audit.plist"
+      ],
+      "v1": {
+        "clean-skip": true,
+        "state-persists": false
+      }
+    },
+    {
+      "id": "ops.config",
+      "quality": 75,
+      "vision": 0,
+      "why": "Polish craft 7.5, fit 7.5, weight 3. config.example.env explains every key; secrets are gitignored (.gitignore:1-5). PICKET_NTFY_TOPIC and PICKET_ESCALATE_CMD are read by picket/orphan_alerts.py:131-132 and picket/audit_sprint.py:216-217 but not by picket.apply (picket/apply.py:333-334), so tier-3 pings from the main scan ignore the env file that promises them (config.example.env:14-16). One env file is the right shape; one pass does not honour it.",
+      "next": "Fix env-consistent in picket/apply.py with a test.",
+      "confidence": "high",
+      "evidence": [
+        "config.example.env:14",
+        "picket/apply.py:333",
+        "picket/orphan_alerts.py:131",
+        ".gitignore:1"
+      ],
+      "v1": {
+        "example-complete": true,
+        "env-consistent": false
+      }
+    },
+    {
+      "id": "ops.notify",
+      "quality": 73,
+      "vision": 0,
+      "why": "Polish craft 7.0, fit 7.5, weight 2. Dry runs record what would be sent and send nothing (picket/apply.py:63-87); five tests (tests/test_apply_and_escalate.py:183-240). A security item is held for the owner. Delivers the 'nudge only when needed' promise.",
+      "next": "Owner decides on owner-item.",
+      "confidence": "medium",
+      "evidence": [
+        "picket/apply.py:63",
+        "tests/test_apply_and_escalate.py:197"
+      ],
+      "v1": {
+        "dry-silent": true,
+        "owner-item": false
+      }
+    },
+    {
+      "id": "ops.cost",
+      "quality": 83,
+      "vision": 0,
+      "why": "Polish craft 8.0, fit 8.5, weight 3. The change check uses repo metadata and alert cursors only (picket/prefilter.py:67-98); the review step uses no model (picket/review.py:20-37); the audit sprint is gated per repo per dimension (picket/audit_ledger.py:1-11). No measured numbers for API calls or tokens per run. Matches 'costs nothing at rest' by design; not yet shown with numbers.",
+      "next": "Measure on a real install (measured).",
+      "confidence": "high",
+      "evidence": [
+        "picket/prefilter.py:67",
+        "picket/review.py:20",
+        "picket/audit_ledger.py:1"
+      ],
+      "v1": {
+        "no-model-at-rest": true,
+        "measured": false
+      }
+    }
+  ]
+}

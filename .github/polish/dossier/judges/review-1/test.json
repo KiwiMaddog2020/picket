@@ -1,0 +1,60 @@
+{
+  "snap": "review-1",
+  "area": "test",
+  "judge": "Polish rater, round 0",
+  "model": "Claude",
+  "src": ".github/polish/POLISH_2026-12-12_picket.md",
+  "rows": [
+    {
+      "id": "test.unit",
+      "quality": 75,
+      "vision": 0,
+      "why": "Polish craft 7.5, fit 7.5, weight 5. 96 tests pass in 0.42 s with no network (python3 -m pytest -q at c22f70f), using fake runners (tests/test_apply_and_escalate.py). picket/delta.py and bin/gh_app_token.py have no tests. Covers the decision logic well; the plumbing that feeds it is untested.",
+      "next": "Add delta-tested now; token-tested next.",
+      "confidence": "high",
+      "evidence": [
+        "tests/test_apply_and_escalate.py",
+        "picket/delta.py",
+        "bin/gh_app_token.py"
+      ],
+      "v1": {
+        "suite-green": true,
+        "delta-tested": false,
+        "token-tested": false
+      }
+    },
+    {
+      "id": "test.safety-tests",
+      "quality": 83,
+      "vision": 0,
+      "why": "Polish craft 8.0, fit 8.5, weight 4. Secrets never write (tests/test_tiers.py:30, tests/test_apply_and_escalate.py:85), an empty allowlist blocks live writes (tests/test_apply_and_escalate.py:46), forks and sensitive paths never merge (tests/test_automerge.py:47, tests/test_automerge.py:65), ordinary code is not flagged as a secret (tests/test_sec_scan_redaction.py:64). Nothing runs review and apply together. Pins the tiered-autonomy promise gate by gate.",
+      "next": "Add pipeline-test.",
+      "confidence": "high",
+      "evidence": [
+        "tests/test_tiers.py:30",
+        "tests/test_apply_and_escalate.py:46",
+        "tests/test_automerge.py:65"
+      ],
+      "v1": {
+        "each-gate": true,
+        "pipeline-test": false
+      }
+    },
+    {
+      "id": "test.ci-tests",
+      "quality": 73,
+      "vision": 0,
+      "why": "Polish craft 7.5, fit 7.0, weight 3. test.yml runs ruff and pytest on every PR (.github/workflows/test.yml:19-24), but lints only picket and tests, not bin (.github/workflows/test.yml:22), on one Python (3.12). Guards the code; not the scripts, and not the README's 3.11 floor.",
+      "next": "After the dependabot workflow PRs: lint-bin and matrix.",
+      "confidence": "high",
+      "evidence": [
+        ".github/workflows/test.yml:22"
+      ],
+      "v1": {
+        "runs-on-pr": true,
+        "lint-bin": false,
+        "matrix": false
+      }
+    }
+  ]
+}

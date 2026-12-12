@@ -1,3 +1,12 @@
+"""Turn a delta into raw findings. Deterministic: regexes over added lines only.
+
+Three sources feed the review step: dependency bumps in known manifest files
+(classified patch, minor or major by comparing versions), added lines that look
+like a secret assignment or a dangerous call, and the open alert payloads
+GitHub's own scanners returned. Secret evidence is masked before it is stored.
+Tiering happens later, in :mod:`picket.tiers`.
+"""
+
 from __future__ import annotations
 
 import re
@@ -11,17 +20,19 @@ from picket.tiers import normalize_update_type
 SECRET_LINE = re.compile(
     r"(?i)(api[_-]?key|access[_-]?token|secret|password|private[_-]?key)"
     r"[A-Z0-9_-]*\s*[:=]\s*"
-    # quoted value (8+) OR a bare unquoted value: bare env/CI syntax like
-    # `api_key=AKIA1...` the scanner used to miss entirely (redact._BARE masks such
-    # a value, but only AFTER a finding exists). The bare arm is deliberately
-    # tighter than security-bot's port: 16+ chars, MUST contain a digit, and no
-    # dots, so it does NOT flag ordinary code like `password = request.POST`,
+    # quoted value (8+) OR a bare unquoted value, as in env or CI syntax
+    # (`api_key=<value>`), which a quoted-only pattern misses entirely
+    # (redact._BARE masks such a value, but only AFTER a finding exists). The bare
+    # arm is deliberately tight: 16+ chars, MUST contain a digit, and no dots, so
+    # it does NOT flag ordinary code like `password = request.POST`,
     # `api_key = settings.API_KEY`, or `secret = get_secret_value()` that a plain
-    # length threshold would (Codex false-positive finding, 2026-07-03).
+    # length threshold would (see test_ordinary_code_references_are_not_flagged).
     r"(['\"][^'\"]{8,}|(?=[A-Za-z0-9_/+-]*[0-9])[A-Za-z0-9_/+-]{16,})"
 )
 DANGEROUS_LINE = re.compile(r"(?i)(eval\(|exec\(|shell\s*=\s*true|pickle\.loads)")
-SEMVER = re.compile(r"(?P<name>[A-Za-z0-9_.-]+).{0,8}v?(?P<version>\d+\.\d+\.\d+)")
+# The gap between name and version is lazy (.{0,8}?) so it never swallows the
+# leading digits of a multi-digit major: "^17.0.2" must read as 17.0.2, not 7.0.2.
+SEMVER = re.compile(r"(?P<name>[A-Za-z0-9_.-]+).{0,8}?v?(?P<version>\d+\.\d+\.\d+)")
 
 
 @dataclass(frozen=True)
@@ -32,6 +43,7 @@ class AddedLine:
 
 
 def _classify_version_change(before: str, after: str) -> str:
+    """ "major", "minor" or "patch" by the first of the three numbers that moved."""
     before_parts = [int(part) for part in before.split(".")[:3]]
     after_parts = [int(part) for part in after.split(".")[:3]]
     if after_parts[0] != before_parts[0]:
@@ -61,6 +73,7 @@ def _is_dependency_path(path: str) -> bool:
 
 
 def iter_added_lines(patch: str) -> list[AddedLine]:
+    """Every added line of a unified diff, with its file and new line number."""
     current_file = ""
     new_line: int | None = None
     added: list[AddedLine] = []

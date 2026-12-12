@@ -1,0 +1,77 @@
+{
+  "snap": "review-3",
+  "area": "showcase",
+  "judge": "Polish rater, round 2",
+  "model": "Claude",
+  "src": ".github/polish/POLISH_2026-12-12_picket_round2.md",
+  "rows": [
+    {
+      "id": "showcase.story",
+      "quality": 73,
+      "vision": 0,
+      "why": "Polish craft 7.5, fit 7.0, weight 5. ARCHITECTURE.md and examples/scan-walkthrough/README.md carry the design; the README (README.md:1-28) still pitches only Layers 1 and 2 and links neither (held for PR #6). The material a lab reviewer wants now exists, one click deeper than it should be.",
+      "next": "After PR #6: readme-links.",
+      "confidence": "medium",
+      "evidence": [
+        "ARCHITECTURE.md",
+        "examples/scan-walkthrough/README.md",
+        "README.md:1"
+      ],
+      "v1": {
+        "design-doc": true,
+        "example": true,
+        "readme-links": false
+      }
+    },
+    {
+      "id": "showcase.evidence",
+      "quality": 75,
+      "vision": 0,
+      "why": "Polish craft 8.0, fit 7.0, weight 4. examples/scan-walkthrough/ holds a synthetic delta (now with push time and alert cursors), the real review and dry-run apply output, checked by tests/test_example_walkthrough.py. New: tests/test_run_once_dry_run.py drives the whole pass through real git with a stand-in gh, showing a diff become a tier-1 finding and a complete checkpoint. Still no measured run on real repos. Shows the full pass working, but synthetic; a real-world run with numbers would close it.",
+      "next": "Add a redacted digest from a real dry run on the owner's own repos, if the owner approves.",
+      "confidence": "high",
+      "evidence": [
+        "examples/scan-walkthrough/review.json",
+        "tests/test_run_once_dry_run.py"
+      ],
+      "v1": {
+        "example-run": true,
+        "regenerable": true,
+        "tested": true
+      }
+    },
+    {
+      "id": "showcase.license",
+      "quality": 90,
+      "vision": 0,
+      "why": "Polish craft 9.0, fit 9.0, weight 2. MIT LICENSE with year and holder (LICENSE:1-3); README states it (README.md:95-97). Unchanged. A template people copy needs a clear license, and has one.",
+      "next": "Hold the row where it is.",
+      "confidence": "high",
+      "evidence": [
+        "LICENSE",
+        "README.md:95"
+      ],
+      "v1": {
+        "license-present": true
+      }
+    },
+    {
+      "id": "showcase.hygiene",
+      "quality": 73,
+      "vision": 0,
+      "why": "Polish craft 7.5, fit 7.0, weight 3. Unchanged: picket/fix_proposer.py:3, :15 and :232 still lean on a private instance's history (held for PR #6). The new files read for strangers. A stranger meets references they cannot follow.",
+      "next": "After PR #6: self-contained in picket/fix_proposer.py.",
+      "confidence": "high",
+      "evidence": [
+        "picket/sec_scan.py:14",
+        "picket/prefilter.py:212",
+        "picket/fix_proposer.py:15",
+        ".gitignore"
+      ],
+      "v1": {
+        "no-stray": true,
+        "self-contained": false
+      }
+    }
+  ]
+}

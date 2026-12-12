@@ -58,6 +58,7 @@ def _gh_get(client: GhClient, path: str) -> tuple[str, Any | None]:
 
 # --- deps -----------------------------------------------------------------
 
+
 def audit_deps(repo: str, *, client: GhClient) -> list[dict[str, Any]]:
     """Every open Dependabot alert, repo-wide, as findings."""
     alerts = client.alerts(repo, "dependabot")
@@ -65,6 +66,7 @@ def audit_deps(repo: str, *, client: GhClient) -> list[dict[str, Any]]:
 
 
 # --- secret ---------------------------------------------------------------
+
 
 def _scanning_status(client: GhClient, repo: str, feature: str) -> str | None:
     """security_and_analysis.<feature>.status, or None if unreadable (no admin)."""
@@ -102,6 +104,7 @@ def audit_secret(
 
 # --- sast ------------------------------------------------------------------
 
+
 def audit_sast(
     repo: str,
     *,
@@ -117,6 +120,7 @@ def audit_sast(
 
 
 # --- config + perms --------------------------------------------------------
+
 
 def audit_config(
     repo: str,
@@ -182,6 +186,7 @@ def audit_config(
 
 
 # --- deep content sweep (gated; native scanners are preferred) -------------
+
 
 def _blob_text(client: GhClient, repo: str, blob_sha: str) -> str:
     data = _gh_safe(client, f"/repos/{repo}/git/blobs/{blob_sha}")

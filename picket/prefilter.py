@@ -1,3 +1,11 @@
+"""Which repos changed since the last pass? (no clone, no model)
+
+For each repo, compare its ``pushedAt``, default-branch head and the newest open
+alert of each kind against ``state/checkpoints.json``. A repo with any
+difference, or with no checkpoint yet, is listed; the rest cost one metadata
+call and three alert reads.
+"""
+
 from __future__ import annotations
 
 import argparse
@@ -149,7 +157,9 @@ class GhClient:
         paths = {
             "code_scanning": f"/repos/{owner}/{name}/code-scanning/alerts?state=open",
             "dependabot": f"/repos/{owner}/{name}/dependabot/alerts?state=open",
-            "secret_scanning": f"/repos/{owner}/{name}/secret-scanning/alerts?state=open",
+            "secret_scanning": (
+                f"/repos/{owner}/{name}/secret-scanning/alerts?state=open&hide_secret=true"
+            ),
         }
         try:
             data = self.run_json(["api", paths[kind]])
@@ -163,7 +173,15 @@ class GhClient:
                 file=sys.stderr,
             )
             return []
-        return data if isinstance(data, list) else []
+        if not isinstance(data, list):
+            return []
+        # Keep only alert metadata: drop any value field the API might include.
+        return [
+            {key: value for key, value in alert.items() if key != "secret"}
+            if isinstance(alert, dict)
+            else alert
+            for alert in data
+        ]
 
 
 def _head_sha_from_view(view: dict[str, Any]) -> str | None:
@@ -209,7 +227,7 @@ def collect_snapshots(client: GhClient, repos: list[str]) -> list[RepoSnapshot]:
             snapshots.append(snapshot_repo(client, repo))
         except (subprocess.CalledProcessError, json.JSONDecodeError, ValueError) as exc:
             # One unreachable repo (renamed, deleted, permission) must not kill
-            # the sweep across the other 44.
+            # the sweep across all the others.
             print(
                 f"picket: warning: skipping {repo} ({type(exc).__name__}: {exc})",
                 file=sys.stderr,
@@ -219,13 +237,31 @@ def collect_snapshots(client: GhClient, repos: list[str]) -> list[RepoSnapshot]:
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="List repos with new commits or security alerts.")
-    parser.add_argument("--checkpoint", default="state/checkpoints.json")
-    parser.add_argument("--repos-file", default="config/repos.txt")
-    parser.add_argument("--owner", default=None)
-    parser.add_argument("--repo", action="append", default=[])
-    parser.add_argument("--format", choices=("json", "names"), default="json")
-    parser.add_argument("--gh-bin", default="gh")
-    parser.add_argument("--dry-run", action="store_true", default=True)
+    parser.add_argument("--checkpoint", default="state/checkpoints.json", help="checkpoint file")
+    parser.add_argument(
+        "--repos-file",
+        default="config/repos.txt",
+        help="one owner/repo per line; used when no --repo is given",
+    )
+    parser.add_argument(
+        "--owner", default=None, help="list this account's repos when there is no repos file"
+    )
+    parser.add_argument(
+        "--repo", action="append", default=[], help="check only this repo (repeatable)"
+    )
+    parser.add_argument(
+        "--format",
+        choices=("json", "names"),
+        default="json",
+        help="json: reasons per repo; names: one repo per line",
+    )
+    parser.add_argument("--gh-bin", default="gh", help="path to the gh CLI")
+    parser.add_argument(
+        "--dry-run",
+        action="store_true",
+        default=True,
+        help="accepted for symmetry; this step only reads and never writes",
+    )
     return parser
 
 
