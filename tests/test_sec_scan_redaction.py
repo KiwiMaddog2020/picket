@@ -20,10 +20,7 @@ _PATCH_WITH_SECRET = (
 )
 
 _PATCH_WITH_BARE_SECRET = (
-    "--- a/.env\n"
-    "+++ b/.env\n"
-    "@@ -1,0 +1,1 @@\n"
-    "+api_key=AKIA1REALLYLONGSECRET2VALUE\n"
+    "--- a/.env\n+++ b/.env\n@@ -1,0 +1,1 @@\n+api_key=AKIA1REALLYLONGSECRET2VALUE\n"
 )
 
 _PATCH_WITH_CODE_REFS = (

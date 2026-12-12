@@ -31,12 +31,19 @@ def _alert(
 
 
 def _pr(
-    *, title: str = "chore(deps): bump vite from 8.0.14 to 8.1.0", merge_state: str = "CLEAN",
+    *,
+    title: str = "chore(deps): bump vite from 8.0.14 to 8.1.0",
+    merge_state: str = "CLEAN",
     is_draft: bool = False,
 ) -> PullRequest:
     return PullRequest(
-        repo="o/r", number=9, author="dependabot[bot]", is_draft=is_draft,
-        is_fork=False, merge_state=merge_state, title=title,
+        repo="o/r",
+        number=9,
+        author="dependabot[bot]",
+        is_draft=is_draft,
+        is_fork=False,
+        merge_state=merge_state,
+        title=title,
     )
 
 
@@ -70,8 +77,11 @@ def test_not_patchable_is_skipped() -> None:
 def test_render_orphan_summary_is_plain_text() -> None:
     orphans = [
         {
-            "repo": "o/palette", "package": "vite", "patched_version": "6.4.3",
-            "severity": "high", "reason": "dirty_or_blocked_pr",
+            "repo": "o/palette",
+            "package": "vite",
+            "patched_version": "6.4.3",
+            "severity": "high",
+            "reason": "dirty_or_blocked_pr",
         }
     ]
     text = oa.render_orphan_summary(orphans)

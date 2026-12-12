@@ -46,4 +46,3 @@ def test_review_delta_classifies_patch_dependency_bump_tier_1() -> None:
     assert result["findings"][0]["tier"] == "tier-1"
     assert result["findings"][0]["auto_merge_candidate"] is True
     assert "green CI" in result["proposal"]
-
